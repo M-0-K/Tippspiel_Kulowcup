@@ -8,7 +8,7 @@
         /* CSS Grid für absolute bündige Ausrichtung */
         .statistik-grid {
             display: grid;
-            grid-template-columns: 52px minmax(0, 1fr) 64px 64px 64px 60px 92px;
+            grid-template-columns: 52px minmax(0, 1fr) 64px 60px 64px 56px 56px 50px 72px;
             align-items: center;
             width: 100%;
             box-sizing: border-box;
@@ -17,7 +17,21 @@
             background: rgba(0, 0, 0, 0.7);
             color: white;
             font-weight: bold;
-            padding: 12px 0;
+            padding: 10px 0;
+            font-size: 0.9rem;
+        }
+        /* "Titel" steht über Sommer, Winter und Gesamt, alle anderen Köpfe über beide Zeilen */
+        .statistik-header > div { grid-row: 1 / span 2; }
+        .statistik-header > .kopf-titel {
+            grid-row: 1;
+            grid-column: 3 / span 3;
+            margin: 0 6px;
+            padding-bottom: 2px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .statistik-header > .kopf-saison {
+            grid-row: 2;
+            font-size: 0.8rem;
         }
         .statistik-row {
             background: rgba(255, 255, 255, 0.95);
@@ -88,7 +102,7 @@
         .statistik-row.no-data .cell-muted { color: #9ca3af; }
 
         /* ---------- Handy: Karten-Ansicht statt Grid ---------- */
-        @media (max-width: 600px) {
+        @media (max-width: 760px) {
             #statistik-table-container {
                 box-shadow: none;
                 overflow: visible;
@@ -97,11 +111,11 @@
             .statistik-header { display: none; }
 
             .statistik-grid.statistik-row {
-                grid-template-columns: auto 1fr 1fr 1fr;
+                grid-template-columns: repeat(4, 1fr);
                 grid-template-areas:
-                    "logo  team   team   team"
-                    "titel teiln  spiele pkt"
-                    "tore  tore   .      .";
+                    "logo   team   team  team"
+                    "sommer winter titel ."
+                    "teiln  spiele pkt   tore";
                 column-gap: 8px;
                 row-gap: 10px;
                 margin: 10px 0;
@@ -119,6 +133,8 @@
                 white-space: normal;
             }
             .statistik-row .cell-logo img { width: 2.6em; height: 2.6em; }
+            .statistik-row .cell-sommer                { grid-area: sommer; }
+            .statistik-row .cell-winter                { grid-area: winter; }
             .statistik-row .cell-titel                 { grid-area: titel; }
             .statistik-row [data-label="Teiln."]       { grid-area: teiln; }
             .statistik-row [data-label="Spiele"]       { grid-area: spiele; }
@@ -180,7 +196,10 @@
             <div class="statistik-grid statistik-header">
                 <div class="cell-center"></div>
                 <div class="cell-left">Team</div>
-                <div class="cell-center" title="Titel">🏆</div>
+                <div class="cell-center kopf-titel">Titel</div>
+                <div class="cell-center kopf-saison" style="grid-column: 3;">Sommer</div>
+                <div class="cell-center kopf-saison" style="grid-column: 4;">Winter</div>
+                <div class="cell-center kopf-saison" style="grid-column: 5;">Gesamt</div>
                 <div class="cell-center">Teiln.</div>
                 <div class="cell-center">Spiele</div>
                 <div class="cell-center" style="color: #ff8c00;">Pkt.</div>

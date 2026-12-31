@@ -96,6 +96,8 @@ function getStatistiken(PDO $db, string $modus): array
         $sortierung = 'Gesamttitel DESC, Punkte DESC, Differenz DESC, Tore DESC';
     }
     $titel = "(SELECT COUNT(*) FROM tunier t WHERE t.Gewinner = m.Mid $titelFilter)";
+    $titelJeSaison = fn (string $saison): string =>
+        "(SELECT COUNT(*) FROM tunier t WHERE t.Gewinner = m.Mid AND t.Saison = '$saison' $titelFilter)";
 
     return $db->query(
         "SELECT
@@ -110,6 +112,8 @@ function getStatistiken(PDO $db, string $modus): array
             COALESCE(g.Punkte, 0) AS Punkte,
             COALESCE(g.WeisseWesten, 0) AS WeisseWesten,
             COALESCE(g.Teilnahmen, 0) AS Teilnahmen,
+            {$titelJeSaison('Sommer')} AS Sommertitel,
+            {$titelJeSaison('Winter')} AS Wintertitel,
             $titel AS Gesamttitel,
             GREATEST(COALESCE(g.Finalteilnahmen, 0), $titel) AS Finalteilnahmen
         FROM mannschaft m

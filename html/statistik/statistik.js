@@ -49,7 +49,9 @@ function loadStatistik(mode) {
                 <div class="cell-left cell-team">
                     <span>${team.Name}</span>
                 </div>
-                <div class="cell-center cell-titel" data-label="🏆 Titel">${team.Gesamttitel}</div>
+                <div class="cell-center cell-sommer" data-label="Titel Sommer">${team.Sommertitel}</div>
+                <div class="cell-center cell-winter" data-label="Titel Winter">${team.Wintertitel}</div>
+                <div class="cell-center cell-titel" data-label="Titel gesamt">${team.Gesamttitel}</div>
                 <div class="cell-center${mutedClass}" data-label="Teiln.">${teiln}</div>
                 <div class="cell-center${mutedClass}" data-label="Spiele">${spiele}</div>
                 <div class="cell-center cell-pkt${mutedClass}" data-label="Punkte">${punkte}</div>
@@ -95,7 +97,7 @@ function openTeamStats(t) {
         <h2 style="margin-bottom: 20px; color: #1a1a2e; font-size: 1.8rem;">${t.Name}</h2>
 
         <div style="display:flex; justify-content:space-between; background: #f8fafc; padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #e2e8f0;">
-            <div style="flex:1"><strong>Titel</strong><br><span style="font-size: 1.4em;">🏆 ${t.Gesamttitel}</span></div>
+            <div style="flex:1"><strong>Titel</strong><br><span style="font-size: 1.4em;">${t.Gesamttitel}</span><br><small>${t.Sommertitel} Sommer · ${t.Wintertitel} Winter</small></div>
             <div style="flex:1; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;"><strong>Finals</strong><br><span style="font-size: 1.4em;">🏁 ${t.Finalteilnahmen}</span></div>
             <div style="flex:1"><strong>W. Westen</strong><br><span style="font-size: 1.4em;">🛡️ ${t.WeisseWesten}</span></div>
         </div>
