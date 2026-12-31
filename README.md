@@ -163,7 +163,7 @@ Die Anwendung sollte nun geladen werden. Falls Fehler auftreten, überprüfe die
 
 Die Webseite ist dann unter http://localhost:50080 und phpMyAdmin unter http://localhost:50081 erreichbar. In phpMyAdmin meldest du dich mit `DB_USER` und `DB_PASSWORD` aus der `.env` an, `root` ist dort gesperrt.
 
-Beim ersten Start wird `DB/Backup_WKulowcup2026.sql` eingespielt.
+Beim ersten Start wird `DB/Backup_WKulowcup2026.sql` eingespielt. Die Passwörter der Benutzer sind darin entfernt, mit den alten Konten kann sich also niemand anmelden.
 
 #### Bestehende Installation umstellen
 
