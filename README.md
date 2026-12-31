@@ -27,22 +27,26 @@ Das Projekt folgt einer klaren, modularen Struktur. Um die Wartbarkeit zu garant
 
 ### 📂 Die Ordner- und Dateistruktur
 
-* **`index.php`**: Der zentrale Einstiegspunkt (Router/Weiterleitung) zur Startseite.
+* **`index.html`**: Der zentrale Einstiegspunkt (Weiterleitung) zur Startseite.
 * **`css/`**: Beinhaltet alle globalen Stylesheets.
 * **`data/`**: Speicherort für statische Medien wie Team-Logos und Platzhalter-Bilder.
 * **`DB/`**: Enthält die SQL-Dumps zum initialen Aufsetzen der Datenbankstruktur.
-* **`script/`**: Das "Herz" der lokalen Abhängigkeiten. Hier liegt die `db_connection.php` (für den Datenbankaufbau via PDO) sowie alle wichtigen, lokal gehosteten JavaScript-Bibliotheken (wie `jquery-3.6.0.min.js` und `chart.js`), damit das System auch ohne Internetverbindung autark lauffähig ist.
-* **`html/`**: Hier liegt das eigentliche Frontend. Für jede Unterseite (z.B. `/tippen` oder `/statistik`) gibt es einen eigenen Ordner, der strikt folgendem Muster folgt:
-  * `[seitenname].php`: Lädt Header, Menü und Footer und bindet den eigentlichen Inhalt ein.
+* **`script/`**: Gemeinsame Logik.
+  * `bootstrap.php`, `config.php`, `auth.php`, `db_connection.php`: Sitzung, Einstellungen aus der Umgebung, Anmeldung und Rollen, Datenbankverbindung.
+  * `spiele.php`, `tipps.php`, `tabellen.php`, `turniere.php`, `prognose.php`, `benutzer.php`: Datenbankabfragen und Regeln, nach Thema getrennt.
+  * `kulowcup.js`: Gemeinsame JavaScript-Bausteine (API-Zugriff, Spielkarten, Logos).
+* **`html/`**: Hier liegt das eigentliche Frontend. `html/default/` enthält den Seitenrahmen (`layout.php` mit `zeigeSeite()`, Kopf, Menü, Fuß) und den Turnierbaum. Für jede Unterseite gibt es einen eigenen Ordner:
+  * `[seitenname].php`: Prüft die Berechtigung und ruft `zeigeSeite()` auf.
   * `[seitenname]_content.php`: Enthält das reine HTML-Gerüst der jeweiligen Seite.
-  * `[seitenname].js`: Das seitenspezifische JavaScript, welches via AJAX/Fetch mit dem Backend kommuniziert.
-* **`html/spiele_backend.php`**: Die zentrale Backend-API. Alle Frontend-Skripte rufen diese Datei auf, um Daten zu lesen oder zu schreiben.
+  * `[seitenname].js`: Das seitenspezifische JavaScript, welches mit dem Backend kommuniziert.
+* **`html/spiele_backend.php`**: Die zentrale JSON-API. Alle Frontend-Skripte rufen diese Datei auf, um Daten zu lesen oder zu schreiben.
+* **`tests/`**: Tests für Punkte-, Tabellen- und Prognoseregeln, Aufruf mit `php tests/run.php`.
 
 ---
 
 ## 🧠 Logischer Programmaufbau (Architektur)
 
-Die Anwendung nutzt eine client-server-basierte Architektur. Das Frontend (Browser) kommuniziert asynchron mit der zentralen Backend-Datei (`spiele_backend.php`), welche wiederum die Datenbank abfragt. Im Backend selbst wird strikt zwischen Datenmodellen (Klassen), Hilfsfunktionen und dem API-Routing (Action-Handler) getrennt.
+Die Anwendung nutzt eine client-server-basierte Architektur. Das Frontend (Browser) kommuniziert asynchron mit der zentralen Backend-Datei (`spiele_backend.php`), welche wiederum die Datenbank abfragt. Das Backend enthält nur das API-Routing und die Prüfung der Eingaben und Rechte, die Abfragen und Regeln liegen in `script/`.
 
 ```mermaid
 
@@ -54,8 +58,7 @@ graph TD
 
     subgraph Backend
         API[Action Handler]
-        Func[PHP Funktionen]
-        Classes[Objekt-Klassen]
+        Func[PHP Funktionen in script/]
     end
 
     DB[(MySQL Datenbank)]
@@ -63,10 +66,9 @@ graph TD
     UI -->|Benutzer klickt| JS
     JS -->|Request| API
     API -->|Nutzt| Func
-    Func -->|Instanziiert| Classes
     Func -->|SQL Query| DB
     DB -->|Daten zurück| Func
-    Func -->|Objekte weiter| API
+    Func -->|Arrays weiter| API
     API -->|JSON Response| JS
     JS -->|Werte in DOM| UI
 
@@ -105,8 +107,8 @@ graph TD
    * Klicke auf **„Benutzerkonto hinzufügen“**.
    * Benutzername: `webserver`
    * Hostname: `localhost`
-   * Passwort: `47114711`
-   * Passwort wiederholen: `47114711`
+   * Passwort: `changeme`
+   * Passwort wiederholen: `changeme`
    * Weise dem Benutzer **alle Rechte** für die Datenbank `tippspiel` zu.
    * Klicke auf **„OK“**.
 
@@ -139,7 +141,7 @@ Wenn du möchtest, dass beim Aufruf von `http://localhost` direkt dein Tippspiel
 		$uri = 'http://';
 	}
 	$uri .= $_SERVER['HTTP_HOST'];
-	header('Location: ' . $uri . '/Tippspiel_Kulowcup/index.php');
+	header('Location: ' . $uri . '/Tippspiel_Kulowcup/index.html');
 	exit;
 ?>
 ```
@@ -155,9 +157,48 @@ http://localhost/
 Die Anwendung sollte nun geladen werden. Falls Fehler auftreten, überprüfe die Zugangsdaten in deiner PHP-Datei (DSN, Benutzername und Passwort) sowie die MySQL-Einstellungen.
 
 ### Mit Docker
-Das Projekt lässt sich auch direkt mit Docker Compose starten: Im Wurzelverzeichnis einfach `docker compose up -d` ausführen, dann werden Webserver, Datenbank und phpMyAdmin gestartet. 
-Die Webseite ist dann unter http://localhost:50080 und phpMyAdmin unter http://localhost:50081 erreichbar.
-Vergiss nicht in der compose die Passworter anzupassen, wenn du die Entwiklungsumgebung verlässt.
+
+1. `.env.example` nach `.env` kopieren und alle Passwörter setzen. Ohne diese Werte startet Docker Compose nicht.
+2. Im Wurzelverzeichnis `docker compose up -d` ausführen.
+
+Die Webseite ist dann unter http://localhost:50080 und phpMyAdmin unter http://localhost:50081 erreichbar. In phpMyAdmin meldest du dich mit `DB_USER` und `DB_PASSWORD` aus der `.env` an, `root` ist dort gesperrt.
+
+Beim ersten Start wird `DB/Backup_WKulowcup2026.sql` eingespielt.
+
+#### Bestehende Installation umstellen
+
+MariaDB übernimmt Passwörter nur beim allerersten Start. Gibt es das Volume `mysqldata` schon, trägst du in der `.env` zuerst die bisherigen Datenbank-Passwörter ein und änderst sie danach in der Datenbank:
+
+```bash
+docker compose exec db mariadb -u root -p
+```
+
+```sql
+ALTER USER 'webserver'@'%' IDENTIFIED BY 'neues-passwort';
+ALTER USER 'root'@'%' IDENTIFIED BY 'neues-root-passwort';
+ALTER USER 'root'@'localhost' IDENTIFIED BY 'neues-root-passwort';
+```
+
+Anschließend die neuen Werte in die `.env` eintragen und `docker compose up -d` ausführen.
+
+#### Von außen erreichbar machen (Cloudflare-Tunnel)
+
+Webseite und phpMyAdmin laufen über denselben Tunnel, am Router muss kein Port geöffnet werden.
+
+1. `CF_TUNNEL_TOKEN` in der `.env` setzen und starten:
+
+   ```bash
+   docker compose --profile tunnel up -d
+   ```
+
+2. Im Cloudflare-Dashboard beim Tunnel unter **Public Hostnames** (je nach Oberfläche **Published application routes**) eintragen:
+
+   | Hostname | Dienst |
+   | --- | --- |
+   | `kulowcup.win` | `http://web:80` |
+   | `db.kulowcup.win` | `http://phpmyadmin:80` |
+
+3. Für `db.kulowcup.win` unter **Zero Trust > Access > Applications** eine Anwendung anlegen, die nur eure E-Mail-Adressen zulässt. Sonst ist das Datenbank-Passwort der einzige Schutz vor dem Internet. Am besten vor Schritt 2 einrichten.
 
 Die optionalen Zusatzdienste wie der code-server laufen nicht automatisch mit, sondern können bei Bedarf separat aktiviert werden.
 

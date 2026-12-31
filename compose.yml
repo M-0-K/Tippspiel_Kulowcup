@@ -4,18 +4,24 @@ services:
       context: ./docker
     container_name: tippspiel_web
     environment:
-      BARKEEPER_PASSWORD: "changeme"
-      ADMIN_PASSWORD: "changeme"
-      CURRENT_TURNIER: "51"
+      BARKEEPER_PASSWORD: "${BARKEEPER_PASSWORD:?In .env setzen, Vorlage ist .env.example}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?In .env setzen, Vorlage ist .env.example}"
+      CURRENT_TURNIER: "${CURRENT_TURNIER:-51}"
       DB_HOST: db
       DB_PORT: "3306"
       DB_NAME: tippspiel
       DB_USER: "${DB_USER:-webserver}"
-      DB_PASSWORD: "${DB_PASSWORD:-changeme}"
+      DB_PASSWORD: "${DB_PASSWORD:?In .env setzen, Vorlage ist .env.example}"
     ports:
       - "50080:80"
+    # Nur was der Browser braucht: .env, .git und die SQL-Dumps dürfen nicht im Webverzeichnis liegen
     volumes:
-      - ./:/var/www/html
+      - ./index.html:/var/www/html/index.html:ro
+      - ./favicon.ico:/var/www/html/favicon.ico:ro
+      - ./css:/var/www/html/css:ro
+      - ./data:/var/www/html/data:ro
+      - ./html:/var/www/html/html:ro
+      - ./script:/var/www/html/script:ro
     depends_on:
       - db
     restart: unless-stopped
@@ -24,25 +30,27 @@ services:
     image: mariadb:10.11
     container_name: tippspiel_mariadb
     environment:
-      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-changeme}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?In .env setzen, Vorlage ist .env.example}"
       MYSQL_DATABASE: tippspiel
       MYSQL_USER: "${DB_USER:-webserver}"
-      MYSQL_PASSWORD: "${DB_PASSWORD:-changeme}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:?In .env setzen, Vorlage ist .env.example}"
     volumes:
       - mysqldata:/var/lib/mysql
-      - ./DB:/docker-entrypoint-initdb.d
+      # Genau ein Dump: mehrere legen dieselben Tabellen an und brechen die Einrichtung ab
+      - ./DB/Backup_WKulowcup2026.sql:/docker-entrypoint-initdb.d/tippspiel.sql:ro
     restart: unless-stopped
 
+  # Von außen über den Tunnel als https://db.kulowcup.win, siehe README.
+  # Absichtlich ohne PMA_USER/PMA_PASSWORD: sonst wäre jeder Besucher sofort angemeldet.
   phpmyadmin:
-    image: phpmyadmin/phpmyadmin:latest
+    image: phpmyadmin:5.2
     container_name: tippspiel_phpmyadmin
     ports:
       - "50081:80"
     environment:
       PMA_HOST: db
-      PMA_USER: "${DB_USER:-webserver}"
-      PMA_PASSWORD: "${DB_PASSWORD:-changeme}"
-      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-changeme}"
+    volumes:
+      - ./docker/phpmyadmin.inc.php:/etc/phpmyadmin/config.user.inc.php:ro
     depends_on:
       - db
     restart: unless-stopped
@@ -67,11 +75,12 @@ services:
   cloudflared:
     image: cloudflare/cloudflared:latest
     container_name: tippspiel_cloudflared
-    profiles: 
+    profiles:
       - "tunnel"
     command: tunnel --no-autoupdate run --token ${CF_TUNNEL_TOKEN}
     depends_on:
       - web
+      - phpmyadmin
     restart: unless-stopped
 
 volumes:
