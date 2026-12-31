@@ -1,87 +1,40 @@
 <?php
-if (!isset($_SESSION)) {
-    session_start();
-}
-date_default_timezone_set("Europe/Berlin");
 
-include_once("../../script/db_connection.php");
+require_once __DIR__ . '/../default/layout.php';
+require_once __DIR__ . '/../../script/benutzer.php';
 
-if (isset($_GET['login'])) {
-    $username = htmlspecialchars(trim($_POST['username']));
-    $password = trim($_POST['pw']);
+$fehler = '';
 
-    $statement = $db->prepare("SELECT * FROM user WHERE username = :username");
-    $result = $statement->execute(array('username' => $username));
-    $user = $statement->fetch();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = trim((string) ($_POST['username'] ?? ''));
+    $passwort = trim((string) ($_POST['pw'] ?? ''));
 
-    $zeitpunkt = new DateTime();
-    $jetzt = $zeitpunkt->format('Y-m-d H:i:s');
-    $ip = $_SERVER['REMOTE_ADDR'];
-
-    function logschreiben($inhalt) {
-        $logpath = '../../log';
-        //if (!is_dir($logpath)) {
-        //    mkdir($logpath, 0777);
-        //}
-        //$logdatei = fopen("$logpath/logfile.txt", "a");
-        //fwrite($logdatei, $inhalt);
-        //fclose($logdatei);
-    }
-
-    $barkeeperPassword = $_SERVER['BARKEEPER_PASSWORD']
-    ?? $_ENV['BARKEEPER_PASSWORD']
-    ?? getenv('BARKEEPER_PASSWORD')
-    ?? '';
-    $adminPassword = $_SERVER['ADMIN_PASSWORD']
-    ?? $_ENV['ADMIN_PASSWORD']
-    ?? getenv('ADMIN_PASSWORD')
-    ?? '';
-
-    if ($barkeeperPassword === '' || $adminPassword === '') {
-        error_log("Missing environment configuration for login");
+    $barkeeperPasswort = config('BARKEEPER_PASSWORD');
+    $adminPasswort = config('ADMIN_PASSWORD');
+    if ($barkeeperPasswort === '' || $adminPasswort === '') {
+        error_log('Missing environment configuration for login');
         http_response_code(500);
-        exit("Server configuration error"); 
+        exit('Server configuration error');
     }
 
-    if ($username === 'Barkeeper' && $password === $barkeeperPassword) {
-
-        $_SESSION['KC']['login'] = "Barkeeper";
-        header("Location:../uservalidation/uservalidation.php");
-        exit;
-    } elseif ($username === 'Admin' && $password === $adminPassword) {
-        $_SESSION['KC']['isadmin'] = true;
-        $_SESSION['KC']['login'] = "ok";
-        header("Location:../adminuebersicht/adminuebersicht.php");
-        exit;
+    if ($username === 'Barkeeper' && hash_equals($barkeeperPasswort, $passwort)) {
+        anmelden(['login' => 'Barkeeper']);
+        weiterleiten('../uservalidation/uservalidation.php');
+    }
+    if ($username === 'Admin' && hash_equals($adminPasswort, $passwort)) {
+        anmelden(['login' => 'ok', 'isadmin' => true]);
+        weiterleiten('../adminuebersicht/adminuebersicht.php');
     }
 
-    if ($user !== false && password_verify($password, $user->Password)) {
-        if ($user->Enabled == 1){
-            $_SESSION['KC']['login'] = 'ok';
-            $_SESSION['KC']['Userid'] = $user->Userid;
-
-            $logmessage = "Erfolgreiches Login von $username auf $ip am $jetzt.\n";
-            logschreiben($logmessage);
-            header("Location: ../../html/tippen/tippen.php");
-        } else {
-        echo "<style> input.formulare{background-color: #ff8282 !important;}  </style>";
-        $ErrorMSG = "Das Konto ist noch nicht freigeschalten!";
-        }
+    $user = findeBenutzer(db(), $username);
+    if ($user === null || !password_verify($passwort, $user['Password'])) {
+        $fehler = 'Benutzername oder Kennwort ist falsch.';
+    } elseif ((int) $user['Enabled'] !== 1) {
+        $fehler = 'Das Konto ist noch nicht freigeschaltet!';
     } else {
-        echo "<style> input.formulare{background-color: #ff8282 !important;}  </style>";
-        $ErrorMSG = "Benutzername oder Kennwort ist falsch.";
-        $logmessage = "fehlerhafter Loginversuch von $username auf $ip am $jetzt.\n";
-        logschreiben($logmessage);
+        anmelden(['login' => 'ok', 'Userid' => $user['Userid']]);
+        weiterleiten('../tippen/tippen.php');
     }
 }
 
-$PageTitle="Login";
-function additionalHeaders(){?>
-<!-- define additional headers here -->
-<script src="../../script/jquery-3.6.0.min.js" type="text/javascript"></script>
-<?php }
-include_once('../default/header.php');
-include_once('../default/menu.php');
-include_once('login_content.php');
-include_once('../default/footer.php');
-?>
+zeigeSeite('Login', __DIR__ . '/login_content.php', [], ['fehler' => $fehler]);

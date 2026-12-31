@@ -260,3 +260,59 @@ font-weight: bold;
     flex-direction: column;
     width: 100%;
 }
+
+/* Tippseite: Tippverteilung und Siegchance unter dem Spiel */
+.tipp-karte {
+    margin-top: 10px;
+}
+
+.tipp-karte .bracket-game {
+    margin-top: 0;
+}
+
+.prognose {
+    padding: 6px 8px 4px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: #374151;
+}
+
+.anteil + .anteil {
+    margin-top: 6px;
+}
+
+.anteil-kopf, .anteil-zahlen {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.anteil-titel, .anteil-zahlen {
+    font-weight: 600;
+}
+
+.anteil-balken {
+    display: flex;
+    gap: 2px;
+    height: 10px;
+    margin: 2px 0;
+    border-radius: 5px;
+    overflow: hidden;
+    background-color: #e5e7eb;
+}
+
+.anteil-balken span {
+    flex: 0 1 0;
+}
+
+.anteil-a {
+    background-color: #2563eb;
+}
+
+.anteil-remis {
+    background-color: #6b7280;
+}
+
+.anteil-b {
+    background-color: #ea580c;
+}

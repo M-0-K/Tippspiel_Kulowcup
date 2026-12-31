@@ -1,18 +1,22 @@
 <?php
-if (isset($_POST['submit'])) {
-    print_r($_POST);
+
+require_once __DIR__ . '/../default/layout.php';
+require_once __DIR__ . '/registrierung.php';
+
+$username = '';
+$ergebnis = null;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = trim((string) ($_POST['uname'] ?? ''));
+    $ergebnis = registriere(
+        db(),
+        $username,
+        (string) ($_POST['pw'] ?? ''),
+        (string) ($_POST['pw2'] ?? '')
+    );
 }
 
-$PageTitle="Registrierung";
-function additionalHeaders(){?>
-<!-- define additional headers here -->
-<script src="../../script/jquery-3.6.0.min.js" type="text/javascript"></script>
-<?php }
-include_once('../default/header.php');
-include_once('../default/menu.php');
-if (isset($_GET['register'])) {
-    include_once('user_eintrag.php');
-}
-include_once('register_content.php');
-include_once('../default/footer.php');
-?>
+zeigeSeite('Registrierung', __DIR__ . '/register_content.php', [], [
+    'username' => $username,
+    'ergebnis' => $ergebnis,
+]);
