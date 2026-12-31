@@ -27,7 +27,7 @@ Wer zu früh loslässt, löst nichts aus. Der Knopf zeigt dann "Länger halten".
 ]
 
 #hinweis("Nur mit einem Gerät leiten")[
-  Sonst überschreibt ihr euch gegenseitig die Tore. Die Seite holt sich den Stand nur beim Laden und nach euren eigenen Klicks. Beim Wechsel des Geräts die Seite zuerst neu laden.
+  Sonst überschreibt ihr euch gegenseitig die Tore. Die Seite holt sich den Stand nur beim Laden und nach euren eigenen Klicks. Beim Wechsel des Geräts die Seite zuerst neu laden. Ein schon beendetes Spiel kann ein veraltetes Gerät nicht mehr verändern.
 ]
 
 = KO-Phase
@@ -55,7 +55,7 @@ Der Knopf #knopf("Berechnete Teams eintragen") in der Turnier-Übersicht setzt a
 
 == Diese zwei Fälle entscheidet ihr selbst
 
-Die Übersicht zeigt dann einen gelben Hinweis.
+Dann steht ein gelber Hinweis am KO-Spiel, unter *Spiele* und in der Turnier-Übersicht.
 
 - *Gleichstand in der Gruppe:* Die Tabelle sortiert nach Punkten, Tordifferenz und Toren. Ist alles gleich, zählt nur noch der Name. Entscheidet nach euren Turnierregeln und wählt das Team bei Bedarf von Hand aus.
 - *Unentschieden im KO-Spiel:* Dann trägt die Seite niemanden weiter. Wählt den Sieger im nächsten Spiel von Hand aus.

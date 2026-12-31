@@ -143,5 +143,19 @@ pruefe('Unbekanntes Format: offene Plätze bleiben leer', [['-', 'Team 5'], ['Ve
 $ko = berechneKoPhase([...$gruppe('A', [1, 2, 3, 4]), ...$koPlan]);
 pruefe('Offene KO-Plätze zeigen ihre Herkunft', ['1. Gruppe A', 'Team 5'], $herkunft($ko)[0]);
 
+$db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_NUM]);
+$db->exec('CREATE TABLE spiel (Spielid INTEGER, MA INTEGER, MB INTEGER, ToreA INTEGER, ToreB INTEGER, Status INTEGER)');
+$db->exec('INSERT INTO spiel VALUES (1, 5, 6, NULL, NULL, 0)');
+$stand = fn (): array => array_map('intval', $db->query('SELECT MA, ToreA, ToreB, Status FROM spiel')->fetch());
+pruefe('Geplantes Spiel: weder Tore noch Beenden', [false, false], [setzeTore($db, 1, 'A', 3), spielBeenden($db, 1)]);
+pruefe('Geplantes Spiel: Team ändern und starten', [true, true], [setzeMannschaft($db, 1, 'A', 7), spielStarten($db, 1)]);
+pruefe('Laufendes Spiel: Tor zählt', true, setzeTore($db, 1, 'A', 2));
+pruefe('Laufendes Spiel: kein Neustart, kein Teamwechsel', [false, false], [spielStarten($db, 1), setzeMannschaft($db, 1, 'A', 5)]);
+pruefe('Laufendes Spiel lässt sich beenden', true, spielBeenden($db, 1));
+pruefe('Beendetes Spiel ist gesperrt', [false, false, false, false], [
+    spielStarten($db, 1), spielBeenden($db, 1), setzeTore($db, 1, 'A', 9), setzeMannschaft($db, 1, 'A', 5),
+]);
+pruefe('Das Ergebnis bleibt erhalten', [7, 2, 0, STATUS_BEENDET], $stand());
+
 echo $fehler === 0 ? "\nAlle Tests bestanden.\n" : "\n$fehler Tests fehlgeschlagen.\n";
 exit($fehler === 0 ? 0 : 1);

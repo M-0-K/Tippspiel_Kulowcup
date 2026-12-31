@@ -6,7 +6,7 @@ const LOGO_ERSATZ = '../../data/fragezeichen.png';
 
 async function leseAntwort(antwort) {
     if (!antwort.ok) {
-        throw new Error(`Anfrage fehlgeschlagen (${antwort.status})`);
+        throw Object.assign(new Error(`Anfrage fehlgeschlagen (${antwort.status})`), { status: antwort.status });
     }
     return antwort.json();
 }

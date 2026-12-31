@@ -1,4 +1,4 @@
-function spielKarte(spiel, teams) {
+function spielKarte(spiel, teams, koSpiel) {
     const [klasseA, klasseB] = ergebnisKlassen(spiel);
 
     const aktion = element('span', 'spiel-aktion');
@@ -28,7 +28,16 @@ function spielKarte(spiel, teams) {
         spielPaar(team(klasseA, spiel, 'A', teams), tore, team(klasseB, spiel, 'B', teams))
     );
     if (spiel.status == 1) karte.append(torSteuerung(spiel));
+    if (spiel.status == 0) karte.append(...koHinweise(koSpiel));
     return karte;
+}
+
+// Gleichstand oder Unentschieden, solange der Admin den Platz nicht selbst anders besetzt hat
+function koHinweise(koSpiel) {
+    if (!koSpiel) return [];
+    return [koSpiel.a, koSpiel.b]
+        .filter(platz => platz.hinweis && (platz.eingetragen === null || platz.eingetragen === platz.team))
+        .map(platz => element('div', 'spiel-hinweis', `${platz.quelle}: ${platz.hinweis}`));
 }
 
 const HALTEDAUER = 1200;
@@ -136,7 +145,9 @@ function speichern(action, params) {
     apiPost(action, params)
         .catch(function (fehler) {
             console.error(fehler);
-            meldung('Speichern fehlgeschlagen. Bitte neu anmelden und noch einmal versuchen.');
+            meldung(fehler.status === 409
+                ? 'Nicht gespeichert: Das Spiel wurde inzwischen auf einem anderen Gerät geändert. Hier steht jetzt der aktuelle Stand.'
+                : 'Speichern fehlgeschlagen. Bitte neu anmelden und noch einmal versuchen.');
         })
         .then(() => Promise.all([spieleLaden(), uebersichtLaden()]))
         .finally(() => { speichertGerade = false; });
@@ -148,19 +159,23 @@ function aktuelleSpiele(spiele) {
     return [...spiele.filter(spiel => spiel.status == 1), ...geplant.slice(0, 1)];
 }
 
-function spieleZeigen(spiele, teams) {
+function spieleZeigen(spiele, teams, koPhase) {
     document.querySelectorAll('.bracket-game').forEach(karte => karte.remove());
+
+    const koJeSpiel = new Map(koPhase.map(ko => [ko.spielid, ko]));
+    const neueKarte = spiel => spielKarte(spiel, teams, koJeSpiel.get(spiel.sid));
 
     const aktuell = aktuelleSpiele(spiele);
     document.getElementById('aktuell').hidden = aktuell.length === 0;
-    document.getElementById('aktuell-spiele').append(...aktuell.map(spiel => spielKarte(spiel, teams)));
+    document.getElementById('aktuell-spiele').append(...aktuell.map(neueKarte));
 
-    spiele.forEach(spiel => inPhaseEinfuegen(spiel, spielKarte(spiel, teams)));
+    spiele.forEach(spiel => inPhaseEinfuegen(spiel, neueKarte(spiel)));
 }
 
 function spieleLaden() {
-    return Promise.all([apiGet('getTeams'), apiGet('getSpiele', { tunierid: turnierIdDerSeite() })])
-        .then(([teams, spiele]) => spieleZeigen(spiele.Spiele, teams.Teams))
+    const turnier = { tunierid: turnierIdDerSeite() };
+    return Promise.all([apiGet('getTeams'), apiGet('getSpiele', turnier), apiGet('getKoPhase', turnier)])
+        .then(([teams, spiele, ko]) => spieleZeigen(spiele.Spiele, teams.Teams, ko.KoPhase))
         .catch(fehler => console.error('Fehler beim Laden der Spiele:', fehler));
 }
 

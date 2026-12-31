@@ -74,16 +74,33 @@ function getTeams(PDO $db): array
     return $db->query('SELECT Mid, Name, Bild FROM mannschaft ORDER BY Name')->fetchAll();
 }
 
-function spielStarten(PDO $db, int $spielId): void
+/**
+ * Ändert ein Spiel nur, wenn es noch im erwarteten Status ist. Sonst könnte ein Gerät mit
+ * veralteter Ansicht ein beendetes Spiel wieder auf 0:0 setzen.
+ *
+ * @param string $aenderung fester SQL-Ausdruck aus dem Code, Werte nur über $params
+ * @param array<string, int> $params
+ * @return bool false, wenn das Spiel fehlt oder einen anderen Status hat
+ */
+function aendereSpiel(PDO $db, int $spielId, int $erwarteterStatus, string $aenderung, array $params): bool
 {
-    $stmt = $db->prepare('UPDATE spiel SET ToreA = 0, ToreB = 0, Status = :status WHERE Spielid = :sid');
-    $stmt->execute(['status' => STATUS_LAEUFT, 'sid' => $spielId]);
+    $stmt = $db->prepare("UPDATE spiel SET $aenderung WHERE Spielid = :sid AND COALESCE(Status, 0) = :erwartet");
+    foreach ($params + ['sid' => $spielId, 'erwartet' => $erwarteterStatus] as $name => $wert) {
+        $stmt->bindValue($name, $wert, PDO::PARAM_INT);
+    }
+    $stmt->execute();
+
+    return $stmt->rowCount() > 0;
 }
 
-function spielBeenden(PDO $db, int $spielId): void
+function spielStarten(PDO $db, int $spielId): bool
 {
-    $stmt = $db->prepare('UPDATE spiel SET Status = :status WHERE Spielid = :sid');
-    $stmt->execute(['status' => STATUS_BEENDET, 'sid' => $spielId]);
+    return aendereSpiel($db, $spielId, STATUS_GEPLANT, 'ToreA = 0, ToreB = 0, Status = :neu', ['neu' => STATUS_LAEUFT]);
+}
+
+function spielBeenden(PDO $db, int $spielId): bool
+{
+    return aendereSpiel($db, $spielId, STATUS_LAEUFT, 'Status = :neu', ['neu' => STATUS_BEENDET]);
 }
 
 function turnierDesSpiels(PDO $db, int $spielId): int
@@ -94,18 +111,18 @@ function turnierDesSpiels(PDO $db, int $spielId): int
     return (int) $stmt->fetchColumn();
 }
 
-function setzeTore(PDO $db, int $spielId, string $seite, int $tore): void
+function setzeTore(PDO $db, int $spielId, string $seite, int $tore): bool
 {
     $spalte = spaltenSeite($seite);
-    $stmt = $db->prepare("UPDATE spiel SET Tore$spalte = :tore WHERE Spielid = :sid");
-    $stmt->execute(['tore' => $tore, 'sid' => $spielId]);
+
+    return aendereSpiel($db, $spielId, STATUS_LAEUFT, "Tore$spalte = :tore", ['tore' => $tore]);
 }
 
-function setzeMannschaft(PDO $db, int $spielId, string $seite, int $teamId): void
+function setzeMannschaft(PDO $db, int $spielId, string $seite, int $teamId): bool
 {
     $spalte = spaltenSeite($seite);
-    $stmt = $db->prepare("UPDATE spiel SET M$spalte = :team WHERE Spielid = :sid");
-    $stmt->execute(['team' => $teamId, 'sid' => $spielId]);
+
+    return aendereSpiel($db, $spielId, STATUS_GEPLANT, "M$spalte = :team", ['team' => $teamId]);
 }
 
 /**

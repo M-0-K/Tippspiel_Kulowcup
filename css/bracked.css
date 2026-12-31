@@ -185,6 +185,15 @@ button.tor:not(:disabled) {
   text-align: center;
 }
 
+.spiel-hinweis {
+  padding: 6px 12px;
+  background-color: #fef3c7;
+  color: #713f12;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+
 .spiel-aktion {
   display: flex;
   align-items: center;

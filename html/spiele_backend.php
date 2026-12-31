@@ -34,6 +34,13 @@ function verlange(bool $erlaubt): void
     }
 }
 
+function verlangeStatus(bool $geaendert): void
+{
+    if (!$geaendert) {
+        fehler('Das Spiel hat inzwischen einen anderen Status', 409);
+    }
+}
+
 function postZahl(string $name): int
 {
     $wert = filter_input(INPUT_POST, $name, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
@@ -115,7 +122,7 @@ function schreiben(PDO $db, string $action): never
             antworte(['geaendert' => trageKoPhaseEin($db, postZahl('tunierid'), true)]);
         case 'setTeam':
             verlange(istAdmin());
-            setzeMannschaft($db, postZahl('id'), postSeite('side'), postZahl('teamid'));
+            verlangeStatus(setzeMannschaft($db, postZahl('id'), postSeite('side'), postZahl('teamid')));
             antworte(['ok' => true]);
         default:
             fehler('Unbekannte Aktion', 404);
@@ -126,13 +133,13 @@ function aktualisiereSpiel(PDO $db, int $spielId, string $aktion): void
 {
     switch ($aktion) {
         case 'activate':
-            spielStarten($db, $spielId);
+            verlangeStatus(spielStarten($db, $spielId));
             break;
         case 'active':
-            setzeTore($db, $spielId, postSeite('team'), postZahl('score'));
+            verlangeStatus(setzeTore($db, $spielId, postSeite('team'), postZahl('score')));
             break;
         case 'finished':
-            spielBeenden($db, $spielId);
+            verlangeStatus(spielBeenden($db, $spielId));
             trageKoPhaseEin($db, turnierDesSpiels($db, $spielId), false);
             break;
         default:

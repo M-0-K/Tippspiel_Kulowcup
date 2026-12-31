@@ -31,8 +31,9 @@ function spielZeile(spiel) {
 
 function filterEinrichten(spiele, zeilen) {
     const filter = document.getElementById('zeitplan-team-filter');
-    const namen = new Set(spiele.flatMap(spiel => [spiel.mA.name, spiel.mB.name]));
-    namen.delete('-');
+    // mid 0: Das Team steht noch nicht fest, der Name ist nur ein Platzhalter
+    const teams = spiele.flatMap(spiel => [spiel.mA, spiel.mB]).filter(team => team.mid != 0);
+    const namen = new Set(teams.map(team => team.name));
     [...namen].sort().forEach(name => filter.add(new Option(name, name)));
 
     filter.addEventListener('change', function () {
