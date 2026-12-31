@@ -10,6 +10,7 @@ if (PHP_SAPI !== 'cli') {
 require_once __DIR__ . '/../script/tipps.php';
 require_once __DIR__ . '/../script/tabellen.php';
 require_once __DIR__ . '/../script/prognose.php';
+require_once __DIR__ . '/../script/kophase.php';
 
 $fehler = 0;
 
@@ -78,6 +79,59 @@ pruefe('Nur Spiele des Turniers mit festen Teams bekommen eine Chance', [2, 3, 4
 pruefe('Das eigene Ergebnis fließt nicht ein', true, $chancen[2]['a'] > $chancen[2]['b']);
 pruefe('Laufende Spiele zählen noch nicht', [2, 2], [$chancen[4]['spieleA'], $chancen[4]['spieleB']]);
 pruefe('Nach je einem Sieg sind beide gleichauf', round($chancen[4]['a'], 9), round($chancen[4]['b'], 9));
+
+$koSpiel = fn (int $id, string $phase, ?int $a = null, ?int $b = null, ?int $toreA = null, ?int $toreB = null): array => [
+    'Spielid' => $id, 'Phase' => $phase, 'ToreA' => $toreA, 'ToreB' => $toreB, 'MA' => $a, 'MB' => $b,
+    'Status' => $toreA === null ? STATUS_GEPLANT : STATUS_BEENDET,
+    'AMid' => $a, 'AName' => "Team $a", 'AAbk' => "T$a", 'ABild' => 'non.png',
+    'BMid' => $b, 'BName' => "Team $b", 'BAbk' => "T$b", 'BBild' => 'non.png',
+];
+// Jeder gegen jeden, das Team mit der kleineren Nummer gewinnt 1:0
+$gruppe = function (string $phase, array $teams) use ($koSpiel): array {
+    $spiele = [];
+    foreach ($teams as $i => $a) {
+        foreach (array_slice($teams, $i + 1) as $b) {
+            $spiele[] = $koSpiel($a * 100 + $b, $phase, $a, $b, 1, 0);
+        }
+    }
+    return $spiele;
+};
+$paarungen = fn (array $koPhase): array => array_column(
+    array_map(fn (array $s): array => [$s['name'], [$s['a']['team'], $s['b']['team']]], $koPhase), 1, 0
+);
+$koPlan = [$koSpiel(1, 'HF'), $koSpiel(2, 'HF'), $koSpiel(3, 'U3'), $koSpiel(4, 'TF')];
+
+$ko = berechneKoPhase([...$gruppe('A', [1, 2, 3, 4, 5, 6]), ...$koPlan]);
+pruefe('Eine Gruppe: Halbfinale 1-4 und 2-3', [
+    'Halbfinale 1' => [1, 4], 'Halbfinale 2' => [2, 3], 'Spiel um Platz 3' => [null, null], 'Finale' => [null, null],
+], $paarungen($ko));
+pruefe('Nach der Gruppenphase stehen die Teams fest', true, $ko[0]['a']['fest']);
+
+$zwei = [...$gruppe('A', [1, 2, 3, 4]), ...$gruppe('B', [5, 6, 7, 8])];
+$ko = berechneKoPhase([...$zwei, ...$koPlan, $koSpiel(5, 'U5'), $koSpiel(6, 'U7')]);
+pruefe('Zwei Gruppen: über Kreuz und Platzierungsspiele', [
+    'Halbfinale 1' => [1, 6], 'Halbfinale 2' => [5, 2], 'Spiel um Platz 7' => [4, 8],
+    'Spiel um Platz 5' => [3, 7], 'Spiel um Platz 3' => [null, null], 'Finale' => [null, null],
+], $paarungen($ko));
+
+$ko = berechneKoPhase([...$zwei, $koSpiel(1, 'HF', 1, 6, 0, 2), $koSpiel(2, 'HF', 5, 3, 4, 1), $koSpiel(3, 'U3'), $koSpiel(4, 'TF')]);
+pruefe('Finale und Platz 3 folgen den eingetragenen Halbfinals', [[1, 3], [6, 5]], array_values(array_slice($paarungen($ko), 2)));
+
+$ko = berechneKoPhase([...$zwei, $koSpiel(1, 'HF', 1, 6, 2, 2), $koSpiel(2, 'HF', 5, 2, 4, 1), $koSpiel(3, 'U3'), $koSpiel(4, 'TF')]);
+pruefe('Unentschieden im Halbfinale wird nicht geraten', [null, 5], $paarungen($ko)['Finale']);
+pruefe('... sondern gemeldet', true, str_contains((string) $ko[3]['a']['hinweis'], 'unentschieden'));
+
+$ko = berechneKoPhase([$koSpiel(10, 'A', 1, 2, 1, 0), $koSpiel(11, 'A', 1, 3), ...$koPlan]);
+pruefe('Vor Ende der Gruppenphase ist es nur ein Zwischenstand', [1, false], [$ko[0]['a']['team'], $ko[0]['a']['fest']]);
+
+$ko = berechneKoPhase([$koSpiel(10, 'A', 1, 2, 1, 1), $koSpiel(11, 'A', 3, 4, 0, 0), ...$koPlan]);
+pruefe('Gleichstand wird gemeldet', 'Gleichstand mit Team 2, bitte prüfen', $ko[0]['a']['hinweis']);
+
+$ko = berechneKoPhase([...$zwei, $koSpiel(20, 'VF'), $koSpiel(21, 'VF', 3, 6, 0, 1), ...$koPlan]);
+pruefe('Mit Viertelfinale warten die Gruppensieger im Halbfinale', [[2, 7], [3, 6], [1, 6], [null, 5]], array_values(array_slice($paarungen($ko), 0, 4)));
+
+$ko = berechneKoPhase([...$zwei, ...$gruppe('C', [9, 10]), ...$koPlan]);
+pruefe('Unbekanntes Format: nichts raten', [null, null], $paarungen($ko)['Halbfinale 1']);
 
 echo $fehler === 0 ? "\nAlle Tests bestanden.\n" : "\n$fehler Tests fehlgeschlagen.\n";
 exit($fehler === 0 ? 0 : 1);

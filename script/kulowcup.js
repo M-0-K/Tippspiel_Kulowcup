@@ -55,18 +55,68 @@ function ergebnisKlassen(spiel) {
     return ['non', 'non'];
 }
 
-function spielerZeile(position, klasse, logo, name, tore) {
-    const zeile = element('div', `player ${position} ${klasse}`);
-    const info = element('div', 'team-info');
-    info.append(logo, name);
-    zeile.append(info, tore);
-    return zeile;
+// Kopfzeile einer Spielkarte: Uhrzeit und Feld links, Status oder anderes rechts
+function spielKopf(spiel, rechts) {
+    const kopf = element('div', 'spiel-kopf');
+    kopf.append(element('span', '', `${spiel.time} Uhr · Feld ${spiel.feld}`), rechts);
+    return kopf;
 }
 
-function spielInfo(spiel) {
-    const info = element('div', 'gameinfo');
-    info.append(element('p', '', 'Feld ' + spiel.feld), element('p', '', spiel.time));
-    return info;
+function spielStatus(spiel) {
+    if (spiel.status == 1) return element('span', 'marke run', 'Live');
+    if (spiel.status == 2) return element('span', 'marke', 'Beendet');
+    return element('span', 'marke', 'Geplant');
+}
+
+// Team A | Mitte (Ergebnis oder Eingabe) | Team B
+function spielPaar(teamA, mitte, teamB) {
+    const paar = element('div', 'spiel-paar');
+    paar.append(teamA, mitte, teamB);
+    return paar;
+}
+
+function teamBox(klasse, logo, name) {
+    const box = element('div', `team-box ${klasse}`);
+    box.append(logo, name);
+    return box;
+}
+
+function teamLogo(mannschaft) {
+    const logo = element('img', 'spiel-logo');
+    logo.alt = '';
+    setLogo(logo, mannschaft.bild);
+    return logo;
+}
+
+const TABELLEN_SPALTEN = [
+    ['#', 'Platz'], ['Team', 'Team'], ['Sp', 'Spiele'], ['S', 'Siege'], ['U', 'Unentschieden'],
+    ['N', 'Niederlagen'], ['Tore', 'Tore'], ['Diff', 'Tordifferenz'], ['Pkt', 'Punkte']
+];
+
+function gruppenTabelle(gruppe) {
+    const tabelle = element('table', 'gruppen-tabelle');
+    tabelle.append(element('caption', '', 'Gruppe ' + gruppe.phase));
+
+    const kopf = tabelle.createTHead().insertRow();
+    TABELLEN_SPALTEN.forEach(function ([kurz, lang]) {
+        const zelle = element('th', '', kurz);
+        zelle.scope = 'col';
+        zelle.title = lang;
+        kopf.append(zelle);
+    });
+
+    const inhalt = tabelle.createTBody();
+    gruppe.teams.forEach(function (team, index) {
+        const mannschaft = element('div', 'tabellen-team');
+        mannschaft.append(teamLogo(team), element('span', '', kurzName(team, 26)));
+        const differenz = team.differenz > 0 ? '+' + team.differenz : team.differenz;
+
+        const zeile = inhalt.insertRow();
+        [index + 1, mannschaft, team.spiele, team.siege, team.unentschieden, team.niederlagen,
+            `${team.tore}:${team.gegentore}`, differenz, team.punkte]
+            .forEach(wert => zeile.insertCell().append(wert));
+    });
+    return tabelle;
 }
 
 function inPhaseEinfuegen(spiel, karte) {
@@ -82,4 +132,14 @@ function leerePhasenAusblenden() {
 
 function turnierIdDerSeite() {
     return document.getElementById('turnier').dataset.turnierId;
+}
+
+// Fehlermeldung in der Seite. Systemdialoge kann der Browser unterdrücken.
+function meldung(text) {
+    document.querySelector('.meldung')?.remove();
+    const box = element('button', 'meldung', text);
+    box.setAttribute('role', 'alert');
+    box.title = 'Schließen';
+    box.onclick = () => box.remove();
+    document.body.append(box);
 }

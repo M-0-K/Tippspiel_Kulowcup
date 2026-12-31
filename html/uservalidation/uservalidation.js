@@ -5,7 +5,7 @@ function benutzerZeile(benutzer) {
             .then(() => { knopf.style.backgroundColor = 'green'; })
             .catch(function (fehler) {
                 console.error(fehler);
-                alert('Freischalten fehlgeschlagen. Bitte neu anmelden.');
+                meldung('Freischalten fehlgeschlagen. Bitte neu anmelden.');
             });
     };
 

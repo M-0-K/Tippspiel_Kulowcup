@@ -1,12 +1,17 @@
 function spielKarte(spiel, tipp, prognose) {
     const gesperrt = spiel.status >= 1 || spiel.toreA !== null || spiel.toreB !== null;
-    const klasse = gesperrt ? tippKlasse(spiel, tipp) : 'non';
+    const eingaben = element('div', 'spiel-mitte');
+    eingaben.append(
+        tippEingabe(spiel.mA, tipp?.tippA, gesperrt),
+        element('span', 'tor-trenner', ':'),
+        tippEingabe(spiel.mB, tipp?.tippB, gesperrt)
+    );
 
     const karte = element('div', 'bracket-game');
     karte.dataset.spielid = spiel.sid;
     karte.append(
-        tippZeile('top', klasse, spiel.mA, tipp?.tippA, spiel.toreA, gesperrt),
-        tippZeile('bot', klasse, spiel.mB, tipp?.tippB, spiel.toreB, gesperrt)
+        spielKopf(spiel, gesperrt ? tippErgebnis(spiel, tipp) : spielStatus(spiel)),
+        spielPaar(team(spiel.mA), eingaben, team(spiel.mB))
     );
 
     const rahmen = element('div', 'tipp-karte');
@@ -61,32 +66,34 @@ function anteilBalken(spiel, titel, zusatz, werte) {
     return block;
 }
 
-// win = Ergebnis richtig, draw = Tendenz oder Tordifferenz richtig, los = falsch oder kein Tipp
-function tippKlasse(spiel, tipp) {
-    if (!tipp) return 'los';
-    if (spiel.toreA == tipp.tippA && spiel.toreB == tipp.tippB) return 'win';
-    const tendenz = Math.sign(spiel.toreA - spiel.toreB) === Math.sign(tipp.tippA - tipp.tippB);
-    return tendenz ? 'draw' : 'los';
+function team(mannschaft) {
+    return teamBox('', teamLogo(mannschaft), element('span', 'spiel-team', kurzName(mannschaft, 20)));
 }
 
-function tippZeile(position, klasse, mannschaft, tippWert, tore, gesperrt) {
+// Spielstand und wie gut der eigene Tipp dazu passt
+function tippErgebnis(spiel, tipp) {
+    const stand = `${toreText(spiel.toreA)}:${toreText(spiel.toreB)}`;
+    const [klasse, text] = tippUrteil(spiel, tipp);
+    return element('span', `marke ${klasse}`, `${spiel.status == 1 ? 'Live' : 'Ergebnis'} ${stand} · ${text}`);
+}
+
+function tippUrteil(spiel, tipp) {
+    if (!tipp) return ['', 'kein Tipp'];
+    if (spiel.toreA == tipp.tippA && spiel.toreB == tipp.tippB) return ['win', 'Volltreffer'];
+    const tendenz = Math.sign(spiel.toreA - spiel.toreB) === Math.sign(tipp.tippA - tipp.tippB);
+    return tendenz ? ['draw', 'Tendenz richtig'] : ['los', 'daneben'];
+}
+
+function tippEingabe(mannschaft, tippWert, gesperrt) {
     const eingabe = element('input', 'number-input');
     eingabe.type = 'number';
+    eingabe.inputMode = 'numeric';
     eingabe.min = 0;
     eingabe.max = 99;
     eingabe.value = tippWert ?? '';
     eingabe.disabled = gesperrt;
-
-    const tippFeld = element('div', 'tipp');
-    tippFeld.append(eingabe);
-
-    const zeile = element('div', `player ${position} ${klasse}`);
-    zeile.append(
-        element('span', 'team-name', kurzName(mannschaft, 20)),
-        tippFeld,
-        element('div', 'score', toreText(tore))
-    );
-    return zeile;
+    eingabe.setAttribute('aria-label', `Tipp Tore ${mannschaft.name}`);
+    return eingabe;
 }
 
 function speichern() {
@@ -105,39 +112,8 @@ function speichern() {
         })
         .catch(function (fehler) {
             console.error(fehler);
-            alert('Tipps konnten nicht gespeichert werden. Bitte prüfe deine Eingaben (0 bis 99) und ob du noch angemeldet bist.');
+            meldung('Tipps konnten nicht gespeichert werden. Bitte prüfe deine Eingaben (0 bis 99) und ob du noch angemeldet bist.');
         });
-}
-
-function gruppenTabelle(gruppe) {
-    const tabelle = element('div', 'group-table');
-
-    const kopf = element('div', 'row header flex');
-    kopf.style.marginBottom = '5px';
-    ['Team', 'Sp', 'S', 'U', 'N', 'Tore', 'Diff', 'Pkt'].forEach(function (text) {
-        kopf.append(element('div', 'cell', text));
-    });
-    kopf.firstChild.style.cssText = 'flex: 2; text-align: left;';
-    kopf.lastChild.style.color = 'gold';
-    tabelle.append(kopf);
-
-    gruppe.teams.forEach(function (team) {
-        const teamZelle = element('div', 'cell team-cell');
-        teamZelle.style.cssText = 'flex: 2; font-weight: bold;';
-        teamZelle.append(element('span', 'team-name', team.name));
-
-        const zeile = element('div', 'table row flex clickablerow');
-        zeile.append(teamZelle);
-        [team.spiele, team.siege, team.unentschieden, team.niederlagen, `${team.tore}:${team.gegentore}`, team.differenz]
-            .forEach(wert => zeile.append(element('div', 'cell', wert)));
-        zeile.append(element('div', 'cell score', team.punkte));
-        tabelle.append(zeile);
-    });
-
-    const rahmen = element('div', 'group-table-wrapper');
-    rahmen.style.marginBottom = '30px';
-    rahmen.append(element('h2', 'punktestand-title', 'Tabelle Gruppe ' + gruppe.phase), tabelle);
-    return rahmen;
 }
 
 // Ohne Prognose muss man trotzdem tippen können

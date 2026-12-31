@@ -86,6 +86,14 @@ function spielBeenden(PDO $db, int $spielId): void
     $stmt->execute(['status' => STATUS_BEENDET, 'sid' => $spielId]);
 }
 
+function turnierDesSpiels(PDO $db, int $spielId): int
+{
+    $stmt = $db->prepare('SELECT Tunier FROM spiel WHERE Spielid = :sid');
+    $stmt->execute(['sid' => $spielId]);
+
+    return (int) $stmt->fetchColumn();
+}
+
 function setzeTore(PDO $db, int $spielId, string $seite, int $tore): void
 {
     $spalte = spaltenSeite($seite);

@@ -1,35 +1,33 @@
 function spielKarte(spiel) {
     const [klasseA, klasseB] = ergebnisKlassen(spiel);
 
-    const punkte = element('div', 'pointcontainer');
-    punkte.append(
-        teamZeile('top', klasseA, spiel.mA, spiel.toreA),
-        teamZeile('bot', klasseB, spiel.mB, spiel.toreB)
-    );
-
-    const rahmen = element('div', 'schiriclamp');
-    rahmen.append(punkte);
-    if (spiel.schiriName) {
-        const schiri = element('div', 'schiri-info');
-        schiri.append(element('b', '', 'Schiedsrichter:'), ' ' + spiel.schiriName);
-        rahmen.append(schiri);
-    }
-
     const karte = element('div', 'bracket-game');
-    karte.append(spielInfo(spiel), rahmen);
+    karte.append(
+        spielKopf(spiel, spielStatus(spiel)),
+        spielPaar(team(spiel.mA, klasseA), ergebnis(spiel, klasseA, klasseB), team(spiel.mB, klasseB))
+    );
+    if (spiel.schiriName) {
+        karte.append(element('div', 'spiel-fuss', 'Schiedsrichter: ' + spiel.schiriName));
+    }
     return karte;
 }
 
-function teamZeile(position, klasse, mannschaft, tore) {
-    const logo = element('img', 'team-logo');
-    setLogo(logo, mannschaft.bild);
-    return spielerZeile(
-        position,
-        klasse,
-        logo,
-        element('span', 'team-name', kurzName(mannschaft, 12)),
-        element('div', 'score', toreText(tore))
+function team(mannschaft, klasse) {
+    return teamBox(klasse, teamLogo(mannschaft), element('span', 'spiel-team', kurzName(mannschaft, 20)));
+}
+
+function ergebnis(spiel, klasseA, klasseB) {
+    const mitte = element('div', 'spiel-mitte');
+    if (spiel.toreA === null || spiel.toreB === null) {
+        mitte.append(element('span', 'spiel-vs', 'VS'));
+        return mitte;
+    }
+    mitte.append(
+        element('span', `tor ${klasseA}`, spiel.toreA),
+        element('span', 'tor-trenner', ':'),
+        element('span', `tor ${klasseB}`, spiel.toreB)
     );
+    return mitte;
 }
 
 apiGet('getSpiele', { tunierid: turnierIdDerSeite() })

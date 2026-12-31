@@ -25,7 +25,7 @@ $platzierung = [
         <?php endforeach; ?>
     </div>
     <div style="flex:1">
-        <div class="flex-item" id="TF" style="background-color: gold;">
+        <div class="flex-item finale" id="TF">
             <h3>Finale</h3>
         </div>
     </div>

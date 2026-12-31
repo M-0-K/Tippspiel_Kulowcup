@@ -11,6 +11,7 @@ require_once __DIR__ . '/../script/spiele.php';
 require_once __DIR__ . '/../script/tipps.php';
 require_once __DIR__ . '/../script/tabellen.php';
 require_once __DIR__ . '/../script/prognose.php';
+require_once __DIR__ . '/../script/kophase.php';
 require_once __DIR__ . '/../script/benutzer.php';
 
 function antworte(array $daten, int $status = 200): never
@@ -78,6 +79,9 @@ function lesen(PDO $db, string $action): never
         case 'getDisabledUser':
             verlange(istBarkeeper());
             antworte(['User' => getGesperrteBenutzer($db)]);
+        case 'getKoPhase':
+            verlange(istAdmin());
+            antworte(['KoPhase' => getKoPhase($db, gewaehltesTurnier())]);
         case 'getTeams':
             verlange(istAdmin());
             antworte(['Teams' => getTeams($db)]);
@@ -105,6 +109,9 @@ function schreiben(PDO $db, string $action): never
             verlange(istAdmin());
             aktualisiereSpiel($db, postZahl('id'), (string) ($_POST['status'] ?? ''));
             antworte(['ok' => true]);
+        case 'fillKoPhase':
+            verlange(istAdmin());
+            antworte(['geaendert' => trageKoPhaseEin($db, postZahl('tunierid'), true)]);
         case 'setTeam':
             verlange(istAdmin());
             setzeMannschaft($db, postZahl('id'), postSeite('side'), postZahl('teamid'));
@@ -125,6 +132,7 @@ function aktualisiereSpiel(PDO $db, int $spielId, string $aktion): void
             break;
         case 'finished':
             spielBeenden($db, $spielId);
+            trageKoPhaseEin($db, turnierDesSpiels($db, $spielId), false);
             break;
         default:
             fehler('Unbekannter Status', 400);

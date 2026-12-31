@@ -44,7 +44,8 @@ function berechneSiegchancen(array $spiele, int $turnierId): array
     foreach ($spiele as $spiel) {
         $a = $spiel['MA'];
         $b = $spiel['MB'];
-        if ($a === null || $b === null) {
+        // Team 0 ist der Platzhalter "-"
+        if (!$a || !$b) {
             continue;
         }
         $bilanzen[$a] ??= $leer;

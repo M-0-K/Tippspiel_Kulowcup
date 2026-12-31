@@ -75,6 +75,9 @@
                     </div>
                 </div>
                 <div class="col"><a href="../../html/logout/logout.php"><h3><?= istAngemeldet() || istBarkeeper() ? 'Logout' : 'Login' ?></h3></a></div>
+                <?php if (istBarkeeper()): ?>
+                <div class="col"><a href="../../html/uservalidation/uservalidation.php"><h3>Freischalten</h3></a></div>
+                <?php endif; ?>
                 <?php if (istAdmin()): ?>
                 <div class="col"><a href="../../html/adminuebersicht/adminuebersicht.php"><h3>Admin</h3></a></div>
                 <?php endif; ?>
