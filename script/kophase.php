@@ -3,6 +3,8 @@
 require_once __DIR__ . '/spiele.php';
 require_once __DIR__ . '/tabellen.php';
 
+const VON_HAND = 'Von Hand eintragen';
+
 const KO_NAMEN = [
     'VF' => 'Viertelfinale',
     'HF' => 'Halbfinale',
@@ -143,7 +145,7 @@ function istGewertet(array $spiel): bool
 function loeseQuelle(?array $quelle, array $gruppen, array $spieleJeId): array
 {
     if ($quelle === null) {
-        return ['quelle' => 'Von Hand eintragen', 'team' => null, 'fest' => false, 'hinweis' => null];
+        return ['quelle' => VON_HAND, 'team' => null, 'fest' => false, 'hinweis' => null];
     }
 
     if ($quelle['art'] === 'platz') {
@@ -219,6 +221,29 @@ function ladeTurnierspiele(PDO $db, int $turnierId): array
 function getKoPhase(PDO $db, int $turnierId): array
 {
     return berechneKoPhase(ladeTurnierspiele($db, $turnierId));
+}
+
+/**
+ * Setzt bei noch offenen KO-Plätzen statt "-" ein, woher das Team kommt, z. B. "1. Gruppe A".
+ *
+ * @param array $spiele aus getSpiele()
+ * @param array $koPhase aus getKoPhase()
+ */
+function ergaenzeHerkunft(array $spiele, array $koPhase): array
+{
+    $koJeSpiel = array_column($koPhase, null, 'spielid');
+    foreach ($spiele as &$spiel) {
+        $ko = $koJeSpiel[$spiel['sid']] ?? null;
+        foreach (['mA' => 'a', 'mB' => 'b'] as $mannschaft => $seite) {
+            if ($ko === null || $ko[$seite]['quelle'] === VON_HAND || (int) $spiel[$mannschaft]['mid'] !== 0) {
+                continue;
+            }
+            $spiel[$mannschaft]['name'] = $ko[$seite]['quelle'];
+            $spiel[$mannschaft]['abkuerzung'] = str_replace(['Halbfinale', 'Viertelfinale'], ['HF', 'VF'], $ko[$seite]['quelle']);
+        }
+    }
+
+    return $spiele;
 }
 
 /**

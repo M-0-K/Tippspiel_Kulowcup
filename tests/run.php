@@ -133,5 +133,15 @@ pruefe('Mit Viertelfinale warten die Gruppensieger im Halbfinale', [[2, 7], [3, 
 $ko = berechneKoPhase([...$zwei, ...$gruppe('C', [9, 10]), ...$koPlan]);
 pruefe('Unbekanntes Format: nichts raten', [null, null], $paarungen($ko)['Halbfinale 1']);
 
+$offen = ['mid' => 0, 'name' => '-', 'abkuerzung' => '-'];
+$fest = ['mid' => 5, 'name' => 'Team 5', 'abkuerzung' => 'T5'];
+$herkunft = fn (array $koPhase): array => array_map(
+    fn (array $s): array => [$s['mA']['name'], $s['mB']['name']],
+    ergaenzeHerkunft([['sid' => 1, 'mA' => $offen, 'mB' => $fest], ['sid' => 3, 'mA' => $offen, 'mB' => $offen]], $koPhase)
+);
+pruefe('Unbekanntes Format: offene Plätze bleiben leer', [['-', 'Team 5'], ['Verlierer Halbfinale 1', 'Verlierer Halbfinale 2']], $herkunft($ko));
+$ko = berechneKoPhase([...$gruppe('A', [1, 2, 3, 4]), ...$koPlan]);
+pruefe('Offene KO-Plätze zeigen ihre Herkunft', ['1. Gruppe A', 'Team 5'], $herkunft($ko)[0]);
+
 echo $fehler === 0 ? "\nAlle Tests bestanden.\n" : "\n$fehler Tests fehlgeschlagen.\n";
 exit($fehler === 0 ? 0 : 1);

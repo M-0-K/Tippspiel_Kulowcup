@@ -58,7 +58,8 @@ function lesen(PDO $db, string $action): never
 {
     switch ($action) {
         case 'getSpiele':
-            antworte(['Spiele' => getSpiele($db, gewaehltesTurnier())]);
+            $turnierId = gewaehltesTurnier();
+            antworte(['Spiele' => ergaenzeHerkunft(getSpiele($db, $turnierId), getKoPhase($db, $turnierId))]);
         case 'getActiveSpiele':
             antworte(['Spiele' => getActiveSpiele($db)]);
         case 'getTuniere':
