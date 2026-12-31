@@ -4,3 +4,4 @@
 log/logfile.txt
 docker/csconfig
 .env
+docs/*.pdf

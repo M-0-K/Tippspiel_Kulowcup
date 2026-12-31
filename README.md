@@ -13,6 +13,7 @@
   - [📁 Projektstruktur \& Architektur](#-projektstruktur--architektur)
   - [🧠 Logischer Programmaufbau (Architektur)](#-logischer-programmaufbau-architektur)
   - [🚀 Installation (für Einsteiger mit XAMPP unter Windows)](#-installation-für-einsteiger-mit-xampp-unter-windows)
+  - [📄 Anleitungen als PDF](#-anleitungen-als-pdf)
   - [🤝 Mitwirken](#-mitwirken)
 
 Ein webbasiertes Fußball-Tippspiel für den Kulowcup, entwickelt mit PHP, HTML, CSS und JavaScript.
@@ -33,14 +34,15 @@ Das Projekt folgt einer klaren, modularen Struktur. Um die Wartbarkeit zu garant
 * **`DB/`**: Enthält die SQL-Dumps zum initialen Aufsetzen der Datenbankstruktur.
 * **`script/`**: Gemeinsame Logik.
   * `bootstrap.php`, `config.php`, `auth.php`, `db_connection.php`: Sitzung, Einstellungen aus der Umgebung, Anmeldung und Rollen, Datenbankverbindung.
-  * `spiele.php`, `tipps.php`, `tabellen.php`, `turniere.php`, `prognose.php`, `benutzer.php`: Datenbankabfragen und Regeln, nach Thema getrennt.
+  * `spiele.php`, `tipps.php`, `tabellen.php`, `turniere.php`, `prognose.php`, `kophase.php`, `benutzer.php`: Datenbankabfragen und Regeln, nach Thema getrennt.
   * `kulowcup.js`: Gemeinsame JavaScript-Bausteine (API-Zugriff, Spielkarten, Logos).
 * **`html/`**: Hier liegt das eigentliche Frontend. `html/default/` enthält den Seitenrahmen (`layout.php` mit `zeigeSeite()`, Kopf, Menü, Fuß) und den Turnierbaum. Für jede Unterseite gibt es einen eigenen Ordner:
   * `[seitenname].php`: Prüft die Berechtigung und ruft `zeigeSeite()` auf.
   * `[seitenname]_content.php`: Enthält das reine HTML-Gerüst der jeweiligen Seite.
   * `[seitenname].js`: Das seitenspezifische JavaScript, welches mit dem Backend kommuniziert.
 * **`html/spiele_backend.php`**: Die zentrale JSON-API. Alle Frontend-Skripte rufen diese Datei auf, um Daten zu lesen oder zu schreiben.
-* **`tests/`**: Tests für Punkte-, Tabellen- und Prognoseregeln, Aufruf mit `php tests/run.php`.
+* **`docs/`**: Anleitungen für Barkeeper und Admins am Turniertag, siehe [Anleitungen als PDF](#-anleitungen-als-pdf).
+* **`tests/`**: Tests für Punkte-, Tabellen-, Prognose- und KO-Regeln, Aufruf mit `php tests/run.php`.
 
 ---
 
@@ -209,6 +211,25 @@ docker compose --profile development up -d
 ```
 
 Danach ist die Web-IDE unter `http://localhost:50082` erreichbar.
+
+---
+
+## 📄 Anleitungen als PDF
+
+Die Anleitungen für Barkeeper und Admins sind mit [Typst](https://typst.app) geschrieben. `docs/vorlage.typ` enthält das gemeinsame Aussehen.
+
+Typst einmalig installieren und das Terminal danach neu öffnen:
+
+```powershell
+winget install --id Typst.Typst -e
+```
+
+PDFs zum Verschicken erzeugen, sie liegen danach in `docs/`:
+
+```powershell
+typst compile docs/anleitung-barkeeper.typ
+typst compile docs/anleitung-admin.typ
+```
 
 ---
 
