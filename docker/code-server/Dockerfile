@@ -3,7 +3,7 @@ FROM codercom/code-server:4.151.0-trixie
 
 USER root
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends php-cli \
+    && apt-get install -y --no-install-recommends php-cli php-sqlite3 \
     && rm -rf /var/lib/apt/lists/*
 
 # Erweiterungen gehören ins Image, damit sie auch ohne Internet da sind. Quelle: open-vsx.org
