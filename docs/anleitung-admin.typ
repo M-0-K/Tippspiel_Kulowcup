@@ -70,7 +70,15 @@ Trägt jemand auf einem anderen Gerät etwas ein, seht ihr das erst nach dem Neu
 
 = Notfälle, nur über phpMyAdmin <notfaelle>
 
-Vorher die Datenbank exportieren. `123` durch die Nummer des Spiels (`Spielid`) ersetzen.
+Den Zugang bekommt ihr vom Betreiber der Seite. Dort die Datenbank `tippspiel` öffnen, sie zuerst unter *Exportieren* sichern und die Befehle dann unter *SQL* eingeben. `123` durch die Nummer des Spiels (`Spielid`) ersetzen.
+
+*Nummer des Spiels finden*
+
+```sql
+SELECT s.Spielid, s.Uhrzeit, a.Name AS TeamA, b.Name AS TeamB, s.Status
+FROM spiel s LEFT JOIN mannschaft a ON a.Mid = s.MA LEFT JOIN mannschaft b ON b.Mid = s.MB
+WHERE s.Tunier = (SELECT MAX(Tid) FROM tunier) ORDER BY s.Uhrzeit;
+```
 
 *Beendetes Spiel wieder öffnen*
 
@@ -84,7 +92,15 @@ UPDATE spiel SET Status = 1 WHERE Spielid = 123;
 UPDATE spiel SET Status = 0, ToreA = NULL, ToreB = NULL WHERE Spielid = 123;
 ```
 
-Danach das Spiel wie gewohnt weiterführen. Hat sich dadurch ein Platz in der KO-Phase geändert, in der Turnier-Übersicht #knopf("Berechnete Teams eintragen") klicken.
+Danach die Admin-Seite neu laden und das Spiel wie gewohnt weiterführen. Hat sich dadurch ein Platz in der KO-Phase geändert, in der Turnier-Übersicht #knopf("Berechnete Teams eintragen") klicken.
+
+*Falsch freigeschaltetes Konto wieder sperren*
+
+```sql
+UPDATE user SET Enabled = 0 WHERE Username = 'Name des Gastes';
+```
+
+Das Konto verschwindet aus dem Ranking und steht beim Barkeeper wieder in der Liste.
 
 = Nach dem Turnier
 

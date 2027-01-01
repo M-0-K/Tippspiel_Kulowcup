@@ -30,6 +30,8 @@ Ihr landet direkt auf der Freischaltung. Später kommt ihr über *Freischalten* 
   columns: (1fr, 2fr),
   table.header[Problem][Lösung],
   [Name steht nicht in der Liste], [Seite neu laden. Fehlt er weiter, ist das Konto schon frei oder die Registrierung wurde nicht abgeschlossen.],
+  [Registrierung wird abgelehnt], [Der Benutzername braucht 4 bis 25 Zeichen, nur Buchstaben ohne Umlaute, Zahlen und Leerzeichen. Das Passwort braucht mindestens 4 Zeichen.],
+  [Gast hatte schon beim letzten Turnier ein Konto], [Das alte Konto funktioniert nicht mehr, und der Name ist vergeben. Neu registrieren und einen anderen Namen nehmen.],
   [Falsches Konto freigeschaltet], [Lässt sich auf der Seite nicht zurücknehmen, beim Admin melden.],
   [Gast hat sein Passwort vergessen], [Neues Konto mit anderem Namen anlegen lassen. Eine Funktion zum Zurücksetzen gibt es nicht.],
 )
