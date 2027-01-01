@@ -55,21 +55,22 @@ services:
       - db
     restart: unless-stopped
 
+  # Für Hotfixes direkt auf dem Server. Sieht das ganze Projekt samt .env, deshalb nie über den Tunnel freigeben.
   code-server:
-    image: lscr.io/linuxserver/code-server:latest
+    build:
+      context: ./docker/code-server
     container_name: tippspiel_code-server
     profiles:
       - development
     environment:
-      PUID: "1000"
-      PGID: "1000"
-      TZ: Etc/UTC
-      DEFAULT_WORKSPACE: /var/www/html/
+      TZ: Europe/Berlin
+      # Ohne Wert erzeugt code-server ein zufälliges Passwort, offen ist es also nie
+      PASSWORD: "${CODE_SERVER_PASSWORD:-}"
     volumes:
-      - ./docker/csconfig:/config
-      - ./:/var/www/html
+      - codeserver:/home/coder
+      - ./:/projekt
     ports:
-      - "50082:8443"
+      - "50082:8080"
     restart: unless-stopped
 
   cloudflared:
@@ -85,3 +86,4 @@ services:
 
 volumes:
   mysqldata:
+  codeserver:

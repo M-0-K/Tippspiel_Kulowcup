@@ -202,15 +202,29 @@ Webseite und phpMyAdmin laufen über denselben Tunnel, am Router muss kein Port 
 
 3. Für `db.kulowcup.win` unter **Zero Trust > Access > Applications** eine Anwendung anlegen, die nur eure E-Mail-Adressen zulässt. Sonst ist das Datenbank-Passwort der einzige Schutz vor dem Internet. Am besten vor Schritt 2 einrichten.
 
-Die optionalen Zusatzdienste wie der code-server laufen nicht automatisch mit, sondern können bei Bedarf separat aktiviert werden.
+Auf einem Server kannst du die Zusatzdienste mit `COMPOSE_PROFILES=development,tunnel` in der `.env` fest einschalten. Dann startet `docker compose up -d` alles.
 
-Den code-server startest du mit dem Development-Profil:
+#### Hotfixes mit VS Code im Browser
+
+1. `CODE_SERVER_PASSWORD` in der `.env` setzen und starten:
+
+   ```bash
+   docker compose --profile development up -d --build
+   ```
+
+2. http://localhost:50082 öffnen und mit dem Passwort anmelden. Auf einem Server braucht es davor HTTPS (Reverse Proxy), sonst sperrt der Browser Git Graph, GitLens und die Zwischenablage.
+3. Änderungen an PHP, JavaScript und CSS sind nach dem Speichern sofort live. Im Terminal prüft `php tests/run.php` die Rechenregeln.
+4. Hotfixes danach committen und pushen, sonst blockieren sie den nächsten `git pull`.
+
+Der code-server sieht das ganze Projekt samt `.env`. Er darf deshalb nie über den Tunnel ins Internet.
+
+#### Turnierdaten sichern
 
 ```bash
-docker compose --profile development up -d
+docker exec tippspiel_mariadb sh -c 'mariadb-dump -uroot -p"$MYSQL_ROOT_PASSWORD" tippspiel' > ../tippspiel_$(date +%F_%H%M).sql
 ```
 
-Danach ist die Web-IDE unter `http://localhost:50082` erreichbar.
+Die Datei gehört nicht ins Repo, darin stehen Benutzernamen und Passwort-Hashes. `docker compose down` behält die Datenbank, `docker compose down -v` löscht sie.
 
 ---
 

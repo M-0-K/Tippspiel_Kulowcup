@@ -1,0 +1,14 @@
+{
+  "workbench.startupEditor": "none",
+  "security.workspace.trust.enabled": false,
+  "telemetry.telemetryLevel": "off",
+  "redhat.telemetry.enabled": false,
+  "intelephense.telemetry.enabled": false,
+  "intelephense.environment.phpVersion": "8.2.0",
+  "php.validate.executablePath": "/usr/bin/php",
+  "php.suggest.basic": false,
+  "git.autofetch": true,
+  "git.confirmSync": false,
+  "files.autoSave": "off",
+  "terminal.integrated.defaultProfile.linux": "bash"
+}
