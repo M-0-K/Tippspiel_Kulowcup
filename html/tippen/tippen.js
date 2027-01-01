@@ -1,274 +1,138 @@
-  function spiel(spiel, tipps) {
-    /*let tipp = null;
-    //console.log(tipps);
-    if (tipps != null) {
-      for (let i = 0; i < tipps.Tipps.length; i++) {
-        //console.log(tipps.Tipps[i].sid.sid + " == " + spiel.sid);
-        if (tipps.Tipps[i].sid.sid == spiel.sid) {
-          //console.log("gefunden");
-          tipp = tipps.Tipps[i];
-          break;
-        }
-      }
-    }*/
-    let tipp = tipps?.Tipps.find(t => t.sid.sid == spiel.sid) || null;
+function spielKarte(spiel, tipp, prognose) {
+    const gesperrt = spiel.status >= 1 || spiel.toreA !== null || spiel.toreB !== null;
+    const eingaben = element('div', 'spiel-mitte');
+    eingaben.append(
+        tippEingabe(spiel.mA, tipp?.tippA, gesperrt),
+        element('span', 'tor-trenner', ':'),
+        tippEingabe(spiel.mB, tipp?.tippB, gesperrt)
+    );
 
+    const karte = element('div', 'bracket-game');
+    karte.dataset.spielid = spiel.sid;
+    karte.append(
+        spielKopf(spiel, gesperrt ? tippErgebnis(spiel, tipp) : spielStatus(spiel)),
+        spielPaar(team(spiel.mA), eingaben, team(spiel.mB))
+    );
 
-    let bracket = document.createElement("div");
-    bracket.className = 'bracket-game';
-
-    let playertop = document.createElement("div");
-
-    let tippA = document.createElement("div");
-    tippA.className = 'tipp';
-
-    let scoreA = document.createElement("div");
-    scoreA.className = 'score';
-
-
-    let playerbot = document.createElement("div");
-
-    let tippB = document.createElement("div");
-    tippB.className = 'tipp';
-
-
-    let scoreB = document.createElement("div");
-    scoreB.className = 'score';
-
-    let nameA = document.createElement("span");
-    nameA.className = 'team-name';
-    nameA.textContent = spiel.mA.name.length > 20 ? spiel.mA.abkuerzung : spiel.mA.name;
-
-    let nameB = document.createElement("span");
-    nameB.className = 'team-name';
-    nameB.textContent = spiel.mB.name.length > 20 ? spiel.mB.abkuerzung : spiel.mB.name;
-
-
-    playertop.appendChild(nameA);
-    playerbot.appendChild(nameB);
-
-
-    let numberA = document.createElement('input');
-    numberA.type = 'number';
-    numberA.className = 'number-input';
-    numberA.min = 0;
-    numberA.max = 99;
-    numberA.id = "A" + spiel.sid;
-
-
-    let numberB = document.createElement('input');
-    numberB.type = 'number';
-    numberB.className = 'number-input';
-    numberB.min = 0;
-    numberB.max = 99;
-    numberB.id = "B" + spiel.sid;
-
-    if (tipp != null) {
-      numberA.value = tipp.tippA;
-      numberB.value = tipp.tippB;
-    }
-
-    scoreA.textContent = "-";
-    scoreB.textContent = "-";
-    playertop.className = 'player top non';
-    playerbot.className = 'player bot non';
-
-    if (spiel.status >= 1 || spiel.toreA != null || spiel.toreB != null) {
-      numberA.disabled = true;
-      numberB.disabled = true;
-      if (spiel.toreA == null && spiel.toreB == null) {
-
-      } else {
-        scoreA.textContent = spiel.toreA;
-        scoreB.textContent = spiel.toreB;
-      }
-
-      if (tipp != null) {
-        if (spiel.toreA == tipp.tippA && spiel.toreB == tipp.tippB) {
-          playertop.className = 'player top win';
-          playerbot.className = 'player bot win';
-        } else if ((spiel.toreA > spiel.toreB) && (tipp.tippA > tipp.tippB) || (spiel.toreB > spiel.toreA) && (tipp.tippB > tipp.tippA) || (spiel.toreA - spiel.toreB == tipp.tippA - tipp.tippB)) {
-
-          playertop.className = 'player top draw';
-          playerbot.className = 'player bot draw';
-        } else {
-          playertop.className = 'player top los';
-          playerbot.className = 'player bot los';
-        }
-      } else {
-        playertop.className = 'player top los';
-        playerbot.className = 'player bot los';
-      }
-
-    }
-
-
-    tippA.appendChild(numberA);
-    tippB.appendChild(numberB);
-
-
-    playertop.appendChild(tippA);
-    playerbot.appendChild(tippB);
-    playertop.appendChild(scoreA);
-    playerbot.appendChild(scoreB);
-
-    bracket.appendChild(playertop);
-    bracket.appendChild(playerbot);
-
-    if (document.getElementById(spiel.phase)) {
-      document.getElementById(spiel.phase).appendChild(bracket);
-    }
-  }
-
-  var xhr = new XMLHttpRequest();
-  var slist;
-  var tipps;
-  
-  function fetchTipps() {
-    return new Promise((resolve, reject) => {
-      $.get("../spiele_backend.php", { action: "getTipps" }, function (data) {
-        try {
-          const tipps = JSON.parse(data);
-          resolve(tipps);
-        } catch (error) {
-          reject(error);
-        }
-      }).fail((jqXHR, textStatus, errorThrown) => {
-        reject(new Error(`Fehler beim Abrufen der Tipps: ${textStatus}, ${errorThrown}`));
-      });
-    });
-  }
-
-  function fetchSpiele() {
-    return new Promise((resolve, reject) => {
-      $.get("../spiele_backend.php", { action: "getSpiele" }, function (data) {
-        try {
-          const slist = JSON.parse(data);
-          resolve(slist);
-        } catch (error) {
-          reject(error);
-        }
-      }).fail((jqXHR, textStatus, errorThrown) => {
-        reject(new Error(`Fehler beim Abrufen der Spiele: ${textStatus}, ${errorThrown}`));
-      });
-    });
-  }
-
-  async function loadData() {
-    try {
-      const tipps = await fetchTipps();
-      const slist = await fetchSpiele();
-
-      slist.Spiele.forEach(spielItem => {
-        spiel(spielItem, tipps);
-      });
-
-      hideUnused();
-    } catch (error) {
-      console.error('Fehler beim Laden der Daten:', error);
-    }
-  }
-
-  loadData();
-
-  function speichern() {
-    var inputs = document.getElementsByClassName('number-input');
-    var tipps = new Object();
-    tipps.spiele = [];
-
-    for (let i = 0; i < inputs.length; i++) {
-      if (!inputs[i].disabled && inputs[i].value && inputs[i + 1] && inputs[i + 1].value) {
-        if (inputs[i].id.substring(1) == inputs[i + 1].id.substring(1)) {
-        if (inputs[i].value == ""){i++; continue;}
-          (function (toreA, toreB, spielid){
-            var s = new Object();
-            s.toreA = toreA.trim();
-            s.toreB = toreB.trim();
-            s.spielid = spielid;
-            tipps.spiele.push(s);
-          })(inputs[i].value, inputs[i + 1].value, inputs[i + 1].id.substring(1));
-        }
-      }
-      i++;
-    }
-    //onsole.log(JSON.stringify(tipps));
-    var xhr = new XMLHttpRequest();
-    xhr.open('POST', '../spiele_backend.php', true);
-    xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
-    xhr.onreadystatechange = function () {
-      if (xhr.readyState == 4 && xhr.status == 200) {
-        let savebutton = document.getElementById('savebutton');
-        savebutton.classList.add("success");
-        setTimeout(window.location.replace('tippen.php'), 5000);
-        //alert(xhr.responseText);
-      }
-    }
-    xhr.send("action=setTipp&tipps=" + JSON.stringify(tipps));
-  }
-
-  function hideUnused() {
-    var elems = document.getElementsByTagName('*'), i;
-    for (i in elems) {
-      if ((' ' + elems[i].className + ' ').indexOf(' ' + 'flex-item' + ' ')
-        > -1) {
-        if (elems[i].children.length <= 1) {
-          elems[i].style.display = 'none';
-        }
-      }
-    }
-    if (document.getElementById('TF').style.display == "none" && document.getElementById('BF').style.display == "none") {
-      document.getElementById('tfbfcont').style.display = 'none'
-    }
-  }
-  // Issue #23: Dynamische Punkte-Tabelle für die Gruppenphase laden
-function ladeGruppenTabellen() {
-    $.get("../spiele_backend.php", { action: "getGroupTable" }, function(data) {
-        let container = document.getElementById("gruppen-tabellen-container");
-        if (!container || !data.groups) return;
-
-        let html = "";
-        
-        // Jede Gruppe (A, B, C, D) durchlaufen
-        data.groups.forEach(function(gruppe) {
-            html += `<div class="group-table-wrapper" style="margin-bottom: 30px;">`;
-            html += `<h2 class="punktestand-title">Tabelle Gruppe ${gruppe.phase}</h2>`;
-            html += `<div class="group-table">`;
-            
-            // Tabellen-Kopf (Nutzt seine eigenen Klassen)
-            html += `<div class="row header flex" style="margin-bottom: 5px;">
-                        <div class="cell" style="flex: 2; text-align: left;">Team</div>
-                        <div class="cell">Sp</div>
-                        <div class="cell">S</div>
-                        <div class="cell">U</div>
-                        <div class="cell">N</div>
-                        <div class="cell">Tore</div>
-                        <div class="cell">Diff</div>
-                        <div class="cell" style="color: gold;">Pkt</div>
-                     </div>`;
-
-            // Jedes Team in der Gruppe durchlaufen
-            gruppe.teams.forEach(function(team) {
-                html += `<div class="table row flex clickablerow">
-                    <div class="cell team-cell" style="flex: 2; font-weight: bold;">
-                        <span class="team-name">${team.name}</span>
-                    </div>
-                    <div class="cell">${team.spiele}</div>
-                    <div class="cell">${team.siege}</div>
-                    <div class="cell">${team.unentschieden}</div>
-                    <div class="cell">${team.niederlagen}</div>
-                    <div class="cell">${team.tore}:${team.gegentore}</div>
-                    <div class="cell">${team.differenz}</div>
-                    <div class="cell score">${team.punkte}</div>
-                </div>`;
-            });
-
-            html += `</div></div>`;
-        });
-        
-        // HTML in die Seite einfügen
-        container.innerHTML = html;
-    });
+    const rahmen = element('div', 'tipp-karte');
+    rahmen.append(karte);
+    if (prognose) rahmen.append(prognoseBox(spiel, prognose));
+    return rahmen;
 }
 
-// Funktion starten, sobald die Seite lädt
-ladeGruppenTabellen();
+function prognoseBox(spiel, prognose) {
+    const box = element('div', 'prognose');
+    const { a, remis, b } = prognose.tipps;
+    const anzahl = a + remis + b;
+    box.append(anteilBalken(spiel, 'So wurde getippt', anzahl === 1 ? '1 Tipp' : `${anzahl} Tipps`, prognose.tipps));
+
+    const chance = prognose.chance;
+    if (chance && chance.spieleA + chance.spieleB > 0) {
+        const basis = `aus ${chance.spieleA} + ${chance.spieleB} Spielen`;
+        const balken = anteilBalken(spiel, 'Siegchance', basis, chance);
+        balken.title = `Berechnet aus früheren Spielen: ${spiel.mA.name} ${chance.spieleA}, ${spiel.mB.name} ${chance.spieleB}`;
+        box.append(balken);
+    }
+    return box;
+}
+
+// Balken aus Sieg A | Unentschieden | Sieg B. Die Werte dürfen Anzahlen oder Wahrscheinlichkeiten sein.
+function anteilBalken(spiel, titel, zusatz, werte) {
+    const block = element('div', 'anteil');
+    const kopf = element('div', 'anteil-kopf');
+    kopf.append(element('span', 'anteil-titel', titel), element('span', '', zusatz));
+    const balken = element('div', 'anteil-balken');
+    block.append(kopf, balken);
+
+    const summe = werte.a + werte.remis + werte.b;
+    if (summe === 0) return block;
+
+    // Grenzen statt Anteile runden, damit die Prozente zusammen immer 100 ergeben
+    const grenzeA = Math.round(werte.a * 100 / summe);
+    const grenzeRemis = Math.round((werte.a + werte.remis) * 100 / summe);
+    const prozent = { a: grenzeA, remis: grenzeRemis - grenzeA, b: 100 - grenzeRemis };
+
+    balken.setAttribute('role', 'img');
+    balken.setAttribute('aria-label',
+        `${titel}: ${spiel.mA.name} ${prozent.a} %, Unentschieden ${prozent.remis} %, ${spiel.mB.name} ${prozent.b} %`);
+    const zahlen = element('div', 'anteil-zahlen');
+    ['a', 'remis', 'b'].forEach(function (seite) {
+        const teil = element('span', `anteil-${seite}`);
+        teil.style.flexGrow = werte[seite] / summe;
+        if (werte[seite] > 0) balken.append(teil);
+        zahlen.append(element('span', '', seite === 'remis' ? `Remis ${prozent.remis} %` : `${prozent[seite]} %`));
+    });
+    block.append(zahlen);
+    return block;
+}
+
+function team(mannschaft) {
+    return teamBox('', teamLogo(mannschaft), element('span', 'spiel-team', kurzName(mannschaft, 20)));
+}
+
+// Spielstand und wie gut der eigene Tipp dazu passt
+function tippErgebnis(spiel, tipp) {
+    const stand = `${toreText(spiel.toreA)}:${toreText(spiel.toreB)}`;
+    const [klasse, text] = tippUrteil(spiel, tipp);
+    return element('span', `marke ${klasse}`, `${spiel.status == 1 ? 'Live' : 'Ergebnis'} ${stand} · ${text}`);
+}
+
+function tippUrteil(spiel, tipp) {
+    if (!tipp) return ['', 'kein Tipp'];
+    if (spiel.toreA == tipp.tippA && spiel.toreB == tipp.tippB) return ['win', 'Volltreffer'];
+    const tendenz = Math.sign(spiel.toreA - spiel.toreB) === Math.sign(tipp.tippA - tipp.tippB);
+    return tendenz ? ['draw', 'Tendenz richtig'] : ['los', 'daneben'];
+}
+
+function tippEingabe(mannschaft, tippWert, gesperrt) {
+    const eingabe = element('input', 'number-input');
+    eingabe.type = 'number';
+    eingabe.inputMode = 'numeric';
+    eingabe.min = 0;
+    eingabe.max = 99;
+    eingabe.value = tippWert ?? '';
+    eingabe.disabled = gesperrt;
+    eingabe.setAttribute('aria-label', `Tipp Tore ${mannschaft.name}`);
+    return eingabe;
+}
+
+function speichern() {
+    const spiele = [];
+    document.querySelectorAll('.bracket-game').forEach(function (karte) {
+        const [a, b] = karte.querySelectorAll('.number-input');
+        if (!a.disabled && a.value !== '' && b.value !== '') {
+            spiele.push({ spielid: karte.dataset.spielid, toreA: a.value, toreB: b.value });
+        }
+    });
+
+    apiPost('setTipp', { tipps: JSON.stringify({ spiele }) })
+        .then(function () {
+            document.getElementById('savebutton').classList.add('success');
+            window.location.replace('tippen.php');
+        })
+        .catch(function (fehler) {
+            console.error(fehler);
+            meldung('Tipps konnten nicht gespeichert werden. Bitte prüfe deine Eingaben (0 bis 99) und ob du noch angemeldet bist.');
+        });
+}
+
+// Ohne Prognose muss man trotzdem tippen können
+const prognosenLaden = apiGet('getPrognosen').catch(function (fehler) {
+    console.error('Fehler beim Laden der Prognosen:', fehler);
+    return { Prognosen: [] };
+});
+
+Promise.all([apiGet('getTipps'), apiGet('getSpiele'), prognosenLaden])
+    .then(function ([tipps, spiele, prognosen]) {
+        const prognoseJeSpiel = new Map(prognosen.Prognosen.map(prognose => [prognose.spielid, prognose]));
+        const tippJeSpiel = new Map(tipps.Tipps.map(tipp => [tipp.spielid, tipp]));
+        spiele.Spiele.forEach(function (spiel) {
+            inPhaseEinfuegen(spiel, spielKarte(spiel, tippJeSpiel.get(spiel.sid), prognoseJeSpiel.get(spiel.sid)));
+        });
+        leerePhasenAusblenden();
+    })
+    .catch(fehler => console.error('Fehler beim Laden der Daten:', fehler));
+
+apiGet('getGroupTable')
+    .then(daten => document.getElementById('gruppen-tabellen-container').append(...daten.groups.map(gruppenTabelle)))
+    .catch(fehler => console.error('Fehler beim Laden der Gruppentabellen:', fehler));

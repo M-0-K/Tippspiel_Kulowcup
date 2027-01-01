@@ -1,302 +1,182 @@
-// create a game backet with corresponding objects. Uses one spiel object
-function spiel(spiel) {
-        let bracket = document.createElement("div");
-        bracket.className = 'bracket-game';
+function spielKarte(spiel, teams, koSpiel) {
+    const [klasseA, klasseB] = ergebnisKlassen(spiel);
 
-        let playertop = document.createElement("div");
-        playertop.className = 'player top';
-
-        let playerbot = document.createElement("div");
-        playerbot.className = 'player bot';
-
-        let logoA = document.createElement("img");
-        logoA.className = 'team-logo';
-        setLogo(logoA,spiel.mA.bild);
-
-        let logoB = document.createElement("img");
-        logoB.className = 'team-logo';
-        setLogo(logoB,spiel.mB.bild);
-
-        let nameA = document.createElement("select");
-        let nameB = document.createElement("select");
-        nameA.className = 'team-name team-select';
-        nameB.className = 'team-name team-select';
-        nameA.gameid = spiel.sid;
-        nameB.gameid = spiel.sid;
-        nameA.side = "A";
-        nameB.side = "B";
-
-        // fill team select with values
-        for ( var i = 0; i < teamList.length ; i++){
-            let currTeam = teamList[i].Name;
-            let optionA = new Option(currTeam,i);
-            let optionB = new Option(currTeam,i);
-            nameA.add(optionA,undefined);
-            nameB.add(optionB,undefined);
-
-            if(spiel.mA.name == currTeam) nameA.value = i;
-            if(spiel.mB.name == currTeam) nameB.value = i;
-
-            nameA.onchange = function(){addAttributes(nameA,logoA)};
-            nameB.onchange = function(){addAttributes(nameB,logoB)};
-
+    const aktion = element('span', 'spiel-aktion');
+    aktion.append(spielStatus(spiel));
+    if (spiel.status == 0) {
+        const starten = halteKnopf('Starten', 'start', () => statusAendern(spiel, 'activate'));
+        // Nach dem Start lassen sich die Teams nicht mehr ändern
+        if (spiel.mA.mid == 0 || spiel.mB.mid == 0) {
+            starten.disabled = true;
+            starten.title = 'Erst beide Teams eintragen';
         }
-
-        // create score manipulation buttons
-        let scoreA = document.createElement("button");
-        scoreA.className = 'score';
-        scoreA.style.width = '2em';
-        let scoreB = document.createElement("button");
-        scoreB.className = 'score';
-        scoreB.style.width = '2em';
-        
-        let statusToggle = document.createElement("button");
-        statusToggle.textContent = "Beenden";
-        
-        // Disable objects depending on the game Status in the frontend
-        switch (spiel.status) {
-            case 2:
-                scoreA.disabled = true;
-                scoreB.disabled = true;
-            case 1:
-                nameA.disabled = true;
-                nameB.disabled = true;
-                attachScoreHandlers(scoreA, "A", spiel.sid);
-                attachScoreHandlers(scoreB, "B", spiel.sid);
-                statusToggle.onclick = function() { endGame(spiel.sid);}
-                break;
-            case 0:
-                attachScoreHandlers(scoreA, "A", spiel.sid);
-                attachScoreHandlers(scoreB, "B", spiel.sid);
-                statusToggle.onclick = function() { startGame(spiel.sid);}
-                break;
-        
-            default:
-                break;
-        }
-
-        if (spiel.status == 1) {
-            playertop.classList.add('run');
-            playerbot.classList.add('run');
-        } else if (spiel.toreA > spiel.toreB) {
-            playertop.classList.add('win');
-            playerbot.classList.add('los');
-        } else if (spiel.toreA < spiel.toreB) {
-            playertop.classList.add('los');
-            playerbot.classList.add('win');
-        } else if (spiel.toreA == spiel.toreB && spiel.status == 2) {
-            playertop.classList.add('draw');
-            playerbot.classList.add('draw');
-        } else {
-            playertop.classList.add('non');
-            playerbot.classList.add('non');
-        }
-
-        if (spiel.toreA === null && spiel.toreB === null) {
-            scoreA.textContent = "-";
-            scoreB.textContent = "-";
-        } else {
-            scoreA.textContent = spiel.toreA + "";
-            scoreB.textContent = spiel.toreB + "";
-        }
-
-        let topInfo = document.createElement("div");
-        topInfo.className = 'team-info';
-        topInfo.appendChild(logoA);
-        topInfo.appendChild(nameA);
-
-        let botInfo = document.createElement("div");
-        botInfo.className = 'team-info';
-        botInfo.appendChild(logoB);
-        botInfo.appendChild(nameB);
-
-        playertop.appendChild(topInfo);
-        playertop.appendChild(scoreA);
-
-        playerbot.appendChild(botInfo);
-        playerbot.appendChild(scoreB);
-
-        let gameinfo = document.createElement("div");
-        gameinfo.className = 'gameinfo';
-
-        let feld = document.createElement("p");
-        feld.textContent = "Feld " + spiel.feld;
-        let time = document.createElement("p");
-        time.textContent = spiel.time;
-
-
-        gameinfo.appendChild(feld);
-        gameinfo.appendChild(time);
-        // only show close button if game is running
-        if (spiel.status == 1 || spiel.status == 0) {
-            gameinfo.appendChild(statusToggle);
-            if (spiel.status == 0){
-                statusToggle.textContent = "Starten";
-            }   
-            if (spiel.status == 1){
-                statusToggle.textContent = "Beenden";
-            }
-        }
-
-        bracket.appendChild(gameinfo);
-        bracket.appendChild(playertop);
-        bracket.appendChild(playerbot);
-
-
-        if (document.getElementById(spiel.phase)) {
-            document.getElementById(spiel.phase).appendChild(bracket);
-        }
+        aktion.append(starten);
+    } else if (spiel.status == 1) {
+        aktion.append(halteKnopf('Beenden', 'ende', () => statusAendern(spiel, 'finished')));
     }
 
-    // add event listener for increase and decreasing scores on button
-    function attachScoreHandlers(button, team, spielId) {
-        button.addEventListener('click', (e) => {
-            setScore(spielId, team, button);
-        });
+    const tore = element('div', 'spiel-mitte');
+    tore.append(
+        toreKnopf(spiel, 'A', klasseA),
+        element('span', 'tor-trenner', ':'),
+        toreKnopf(spiel, 'B', klasseB)
+    );
 
-        button.addEventListener('contextmenu', (e) => {
-            e.preventDefault();
-            setScore(spielId, team, button, true);
-        });
+    const karte = element('div', 'bracket-game');
+    karte.append(
+        spielKopf(spiel, aktion),
+        spielPaar(team(klasseA, spiel, 'A', teams), tore, team(klasseB, spiel, 'B', teams))
+    );
+    if (spiel.status == 1) karte.append(torSteuerung(spiel));
+    if (spiel.status == 0) karte.append(...koHinweise(koSpiel));
+    return karte;
+}
+
+// Gleichstand oder Unentschieden, solange der Admin den Platz nicht selbst anders besetzt hat
+function koHinweise(koSpiel) {
+    if (!koSpiel) return [];
+    return [koSpiel.a, koSpiel.b]
+        .filter(platz => platz.hinweis && (platz.eingetragen === null || platz.eingetragen === platz.team))
+        .map(platz => element('div', 'spiel-hinweis', `${platz.quelle}: ${platz.hinweis}`));
+}
+
+const HALTEDAUER = 1200;
+
+// Löst erst aus, wenn der Balken voll ist. Starten und Beenden lassen sich hier nicht zurücknehmen.
+function halteKnopf(text, art, aktion) {
+    const knopf = element('button', `status-knopf halte-knopf ${art}`);
+    const beschriftung = element('span', '', text);
+    const balken = element('span', 'halte-balken');
+    knopf.append(balken, beschriftung);
+    knopf.title = 'Gedrückt halten, bis der Balken voll ist';
+    let fuellen = null;
+
+    function starten() {
+        if (fuellen) return;
+        fuellen = balken.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], HALTEDAUER);
+        fuellen.onfinish = function () {
+            fuellen = null;
+            aktion();
+        };
     }
 
-    // try to set the logo image for the team
-    function setLogo(imgFrame, logopath) {
-        if (logopath != "non.png") {
-                fetch("../../data/logo/" + logopath)
-                    .then(response => {
-                        if (!response.ok) {
-                            throw new Error('Die Datei existiert nicht.');
-                        }
-                        imgFrame.src = "../../data/logo/" + logopath;
-                        return;
-                    })
-                    .catch(error => {
-                        console.error(error);
-                    });
-        }
-        imgFrame.src = '../../data/fragezeichen.png';
+    function abbrechen() {
+        if (!fuellen) return;
+        fuellen.cancel();
+        fuellen = null;
+        beschriftung.textContent = 'Länger halten';
     }
 
-    function addAttributes(selectObject, associatedLogo){
-        let teamID = teamList[selectObject.value].Mid;
-        console.log(teamID);
-        setLogo(associatedLogo,teamList[selectObject.value].Bild);
+    knopf.addEventListener('pointerdown', e => { if (e.button === 0) starten(); });
+    ['pointerup', 'pointerleave', 'pointercancel', 'blur', 'keyup'].forEach(ereignis => knopf.addEventListener(ereignis, abbrechen));
+    knopf.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') starten(); });
+    // Langes Drücken öffnet am Handy sonst das Kontextmenü
+    knopf.addEventListener('contextmenu', e => e.preventDefault());
+    return knopf;
+}
 
-        let params = new URLSearchParams({
-            action: 'setTeam',
-            id: selectObject.gameid,
-            side: selectObject.side,
-            teamid: teamID
-        }).toString();
+function statusAendern(spiel, status) {
+    speichern('updateGame', { id: spiel.sid, status });
+}
 
-        return fetchStatement(params);
-        
-    }
+function team(klasse, spiel, seite, teams) {
+    const mannschaft = spiel['m' + seite];
+    const logo = teamLogo(mannschaft);
+    const name = spiel.status == 0
+        ? teamAuswahl(spiel, seite, mannschaft, teams)
+        : element('span', 'spiel-team', kurzName(mannschaft, 20));
+    return teamBox(klasse, logo, name);
+}
 
+function teamAuswahl(spiel, seite, mannschaft, teams) {
+    const auswahl = element('select', 'team-select');
+    auswahl.setAttribute('aria-label', `Team ${seite}`);
+    teams.forEach(team => auswahl.add(new Option(team.Name, team.Mid)));
+    auswahl.value = mannschaft.mid;
+    auswahl.onchange = () => speichern('setTeam', { id: spiel.sid, side: seite, teamid: auswahl.value });
+    return auswahl;
+}
 
-    var xhr = new XMLHttpRequest();
-    var teamList;
-    $.get("../../html/spiele_backend.php", { action: "getTeams" }, function (data) {
-        teamList = JSON.parse(data);
-        var slist;
-        $.get("../../html/spiele_backend.php", { action: "getSpiele",tunierid: turnierid }, function (data) {
-            // Display the returned data in browser
-            //  console.log(data.canApprove);
-            // console.log(data);
-            slist = JSON.parse(data);
-            //console.log(data);
-            //alert(data);
-    
-            for (let i = 0; i < slist.Spiele.length; i++) {
-                spiel(slist.Spiele[i]);
-            }
-            hideUnused();
-    
-        });
+// Mit der Maus: Linksklick zählt ein Tor dazu, Rechtsklick nimmt eins weg
+function toreKnopf(spiel, seite, klasse) {
+    const knopf = element('button', `tor ${klasse}`, toreText(spiel['tore' + seite]));
+    knopf.disabled = spiel.status != 1;
+    knopf.addEventListener('click', () => toreAendern(spiel, seite, 1));
+    knopf.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+        toreAendern(spiel, seite, -1);
     });
+    return knopf;
+}
 
-
-    // hide unused groups if no C-Group or D-Group exists
-    function hideUnused() {
-        var elems = document.getElementsByTagName('*'), i;
-        for (i in elems) {
-            if ((' ' + elems[i].className + ' ').indexOf(' ' + 'flex-item' + ' ')
-                > -1) {
-                if (elems[i].children.length <= 1) {
-                    elems[i].style.display = 'none';
-                }
-            }
-        }
-        if (document.getElementById('TF').style.display == "none" && document.getElementById('BF').style.display == "none") {
-            document.getElementById('tfbfcont').style.display = 'none'
-        }
-    }
-
-    // create request to increase or decrease the score for one time at one game
-    function setScore(gameid, team, button, decrease = false) {
-
-        startGame = "active"
-        scoreText = button.textContent;
-        if (scoreText == "-") {
-            startGame = "activate";
-            score = -1;
-        }
-
-        newScore = (decrease) ? (parseInt(scoreText) - 1) : (parseInt(scoreText) + 1);
-        newScore = Math.max(newScore, 0);
-
-        let params = new URLSearchParams({
-            action: 'updateGame',
-            id: gameid,
-            team: team,
-            score: newScore,
-            status: startGame
-        }).toString();
-
-        return fetchStatement(params);
-    }
-
-    // close the game
-    function endGame(gameid) {
-        let params = new URLSearchParams({
-            action: 'updateGame',
-            id: gameid,
-            status: "finished"
-        }).toString();
-        return fetchStatement(params);
-    }
-
-    // start the game
-    function startGame(gameid) {
-        let params = new URLSearchParams({
-            action: 'updateGame',
-            id: gameid,
-            status: "activate"
-        }).toString();
-        return fetchStatement(params);
-    }
-
-    function fetchStatement(params) {
-
-        var request = new Request('../spiele_backend.php', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            body: params
+function torSteuerung(spiel) {
+    const leiste = element('div', 'tor-steuerung');
+    ['A', 'B'].forEach(function (seite) {
+        const name = spiel['m' + seite].name;
+        const paar = element('div', 'tor-knoepfe');
+        [['−', -1, `Tor abziehen: ${name}`], ['+', 1, `Tor für ${name}`]].forEach(function ([zeichen, differenz, text]) {
+            const knopf = element('button', differenz > 0 ? 'tor-plus' : 'tor-minus', zeichen);
+            knopf.setAttribute('aria-label', text);
+            knopf.disabled = differenz < 0 && spiel['tore' + seite] < 1;
+            knopf.onclick = () => toreAendern(spiel, seite, differenz);
+            paar.append(knopf);
         });
-        console.log(params);
-        var response = fetch(request)
-            .then(answer => {
-                if (answer.status == 200) {
-                    location.reload();
-                    return;
-                }
-                button.textContent = "Error";
-            })
-            .catch(error => {
-                // error logic
-                console.log(error);
-            })
-    }
+        leiste.append(paar);
+    });
+    return leiste;
+}
+
+function toreAendern(spiel, seite, differenz) {
+    speichern('updateGame', {
+        id: spiel.sid,
+        status: 'active',
+        team: seite,
+        score: Math.max(spiel['tore' + seite] + differenz, 0)
+    });
+}
+
+// Gesendet wird der neue Stand, nicht "+1". Ein zweiter Klick vor dem Aktualisieren
+// würde denselben Stand noch einmal senden und wird deshalb ignoriert.
+let speichertGerade = false;
+
+function speichern(action, params) {
+    if (speichertGerade) return;
+    speichertGerade = true;
+    apiPost(action, params)
+        .catch(function (fehler) {
+            console.error(fehler);
+            meldung(fehler.status === 409
+                ? 'Nicht gespeichert: Das Spiel wurde inzwischen auf einem anderen Gerät geändert. Hier steht jetzt der aktuelle Stand.'
+                : 'Speichern fehlgeschlagen. Bitte neu anmelden und noch einmal versuchen.');
+        })
+        .then(() => Promise.all([spieleLaden(), uebersichtLaden()]))
+        .finally(() => { speichertGerade = false; });
+}
+
+// Laufende Spiele und das nächste geplante
+function aktuelleSpiele(spiele) {
+    const geplant = spiele.filter(spiel => spiel.status == 0).sort((a, b) => a.time.localeCompare(b.time));
+    return [...spiele.filter(spiel => spiel.status == 1), ...geplant.slice(0, 1)];
+}
+
+function spieleZeigen(spiele, teams, koPhase) {
+    document.querySelectorAll('.bracket-game').forEach(karte => karte.remove());
+
+    const koJeSpiel = new Map(koPhase.map(ko => [ko.spielid, ko]));
+    const neueKarte = spiel => spielKarte(spiel, teams, koJeSpiel.get(spiel.sid));
+
+    const aktuell = aktuelleSpiele(spiele);
+    document.getElementById('aktuell').hidden = aktuell.length === 0;
+    document.getElementById('aktuell-spiele').append(...aktuell.map(neueKarte));
+
+    spiele.forEach(spiel => inPhaseEinfuegen(spiel, neueKarte(spiel)));
+}
+
+function spieleLaden() {
+    const turnier = { tunierid: turnierIdDerSeite() };
+    return Promise.all([apiGet('getTeams'), apiGet('getSpiele', turnier), apiGet('getKoPhase', turnier)])
+        .then(([teams, spiele, ko]) => spieleZeigen(spiele.Spiele, teams.Teams, ko.KoPhase))
+        .catch(fehler => console.error('Fehler beim Laden der Spiele:', fehler));
+}
+
+spieleLaden().then(leerePhasenAusblenden);

@@ -41,17 +41,21 @@ html.winter body {
 }
 
 header {
-    background: rgba(0, 0, 0, 0.7);
+    background: linear-gradient(135deg, rgba(20, 12, 2, 0.74) 0%, rgba(63, 37, 6, 0.6) 100%);
     color: #fff;
     padding: 25px 20px 0px 20px;
     text-align: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
     backdrop-filter: blur(10px);
+    border-bottom: 3px solid #f59e0b;
+    position: relative;
+    z-index: 1000;
 }
 
 html.winter header {
     background: linear-gradient(135deg, #0f1b2e 0%, #1a2849 100%);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    border-bottom-color: #64b5f6;
 }
 
 /* Präsentationsmodus - Header verstecken und Inhalt zentrieren */
@@ -252,6 +256,99 @@ html.winter .menu-items a::after {
     width: 100%;
 }
 
+/* Dropdown-Menü (gruppierte Navigation) */
+.dropdown {
+    position: relative;
+}
+.dropdown .dropdown-toggle {
+    cursor: pointer;
+}
+/* Titel + Pfeil immer auf einer Zeile (verhindert hoeheren Header) */
+.dropdown .dropdown-toggle h3 {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+.dropdown .caret {
+    font-size: 0.7em;
+    line-height: 1;
+    transition: transform 0.25s ease;
+}
+.dropdown.open .caret {
+    transform: rotate(180deg);
+}
+.dropdown .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    min-width: 190px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: linear-gradient(135deg, rgba(20, 12, 2, 0.97) 0%, rgba(48, 28, 6, 0.97) 100%);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 1000;
+}
+.dropdown.open .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(6px);
+}
+/* Hover-Öffnen nur auf Geräten mit echtem Zeiger – auf Touch bleibt :hover
+   sonst "kleben" und das Dropdown ließe sich nicht mehr einklappen. */
+@media (hover: hover) and (pointer: fine) {
+    .dropdown:hover .caret {
+        transform: rotate(180deg);
+    }
+    .dropdown:hover .dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(6px);
+    }
+}
+/* Unsichtbare Bruecke ueber die Luecke, damit der Hover nicht abreisst */
+.dropdown .dropdown-menu::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -14px;
+    height: 14px;
+}
+.dropdown .dropdown-menu a {
+    display: block;
+    padding: 9px 14px;
+    border-radius: 8px;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+}
+.dropdown .dropdown-menu a:hover {
+    background: rgba(245, 158, 11, 0.18);
+}
+.dropdown .dropdown-menu a::after {
+    display: none;
+}
+.dropdown .dropdown-menu h3 {
+    margin: 0;
+    font-weight: 500;
+}
+
+html.winter .dropdown .dropdown-menu {
+    background: linear-gradient(135deg, rgba(15, 27, 46, 0.97) 0%, rgba(26, 40, 73, 0.97) 100%);
+    border-color: rgba(100, 181, 246, 0.4);
+}
+html.winter .dropdown .dropdown-menu a:hover {
+    background: rgba(100, 181, 246, 0.18);
+}
+
 .menu-toggle {
     display: none;
     flex-direction: column;
@@ -273,12 +370,12 @@ html.winter .menu-items a::after {
 #tframe {
     width: 90%;
     max-width: 800px;
-    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    background: linear-gradient(135deg, #ffffff 0%, #fff7ed 100%);
     padding: 30px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
     border-radius: 16px;
     margin: 1% auto;
-    border-top: 5px solid #d97706;
+    border-top: 5px solid #f59e0b;
     transition: all 0.3s ease;
     overflow: hidden;
     position: relative;
@@ -297,48 +394,101 @@ html.winter .menu-items a::after {
     color: #6b7280;
 }
 
-.group-table-wrapper {
-    margin-top: 28px;
+#gruppen-tabellen-container {
+    width: 95%;
+    max-width: 800px;
+    margin: 20px auto;
 }
 
-.group-table-wrapper h2 {
-    margin-bottom: 10px;
+.gruppen-tabelle {
+    width: 100%;
+    margin-top: 24px;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    background-color: #fff;
+    color: #1f2937;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
 }
 
-.group-table {
-    margin-top: 8px;
-}
-
-.group-table .row.header {
-    margin-bottom: 6px;
-}
-
-.group-table .row {
-    background-color: rgba(255, 255, 255, 0.95);
-}
-
-.punktestand-page .team-cell {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
+.gruppen-tabelle caption {
+    padding: 10px 16px;
+    border-radius: 12px 12px 0 0;
+    background-color: #fff;
+    color: #111827;
+    font-size: 1.25rem;
+    font-weight: 800;
     text-align: left;
 }
 
-.punktestand-page .team-name {
+.gruppen-tabelle th,
+.gruppen-tabelle td {
+    padding: 10px 8px;
+    text-align: center;
     white-space: nowrap;
 }
 
-.punktestand-page .punktestand-logo,
-.punktestand-page .team-logo {
-    width: 1.8em;
-    height: 1.8em;
-    border-radius: 50%;
+.gruppen-tabelle th {
+    background-color: #16213e;
+    color: #fff;
+    font-size: 0.85rem;
 }
 
-.punktestand-page .group-table .row .cell:nth-child(2) {
-    /* Team-Spalte breiter machen, damit mehr Zeichen sichtbar sind */
-    flex: 2;
+.gruppen-tabelle td {
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.gruppen-tabelle tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.gruppen-tabelle tbody tr:hover {
+    background-color: #f1f5f9;
+}
+
+/* Gleiche Mindestbreite, damit die Spalten mehrerer Gruppen untereinander stehen */
+@media (min-width: 661px) {
+    .gruppen-tabelle th:nth-child(n + 3) {
+        min-width: 56px;
+    }
+}
+
+/* Die Team-Spalte nimmt den ganzen restlichen Platz */
+.gruppen-tabelle th:nth-child(2),
+.gruppen-tabelle td:nth-child(2) {
+    width: 100%;
+    text-align: left;
+    white-space: normal;
+}
+
+.gruppen-tabelle td:first-child {
+    color: #64748b;
+    font-weight: 700;
+}
+
+.gruppen-tabelle th:last-child {
+    color: #fcd34d;
+}
+
+.gruppen-tabelle td:last-child {
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.tabellen-team {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.tabellen-team .spiel-logo {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
 }
 
 .zeitplan-filter {
@@ -371,8 +521,12 @@ html.winter .menu-items a::after {
     right: 0;
     width: 100px;
     height: 100px;
-    background: radial-gradient(circle, rgba(66, 165, 245, 0.1) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.14) 0%, transparent 70%);
     border-radius: 50%;
+}
+
+html.winter #tframe::before {
+    background: radial-gradient(circle, rgba(66, 165, 245, 0.12) 0%, transparent 70%);
 }
 
 #tframe:hover {
@@ -558,6 +712,46 @@ p.startseite {
         align-items: center;
         width: 100%;
     }
+
+    /* Dropdown im Hamburger: inline aufklappen statt Overlay */
+    .dropdown {
+        width: 100%;
+        text-align: center;
+    }
+    .dropdown .dropdown-menu {
+        position: static;
+        transform: none !important;
+        opacity: 1;
+        visibility: visible;
+        display: none;
+        width: 100%;
+        min-width: 0;
+        margin-top: 8px;
+        background: rgba(0, 0, 0, 0.22);
+        border: none;
+        box-shadow: none;
+        gap: 4px;
+    }
+    .dropdown:hover .dropdown-menu {
+        display: none;
+    }
+    .dropdown.open .dropdown-menu {
+        display: flex;
+    }
+    .dropdown .dropdown-menu::before {
+        display: none;
+    }
+    .dropdown .dropdown-menu a {
+        text-align: center;
+    }
+    /* Ist ein Dropdown offen, treten die uebrigen Eintraege in den Hintergrund */
+    .menu-items.dropdown-open > .col:not(.dropdown) {
+        display: none;
+    }
+    .menu-items.dropdown-open .dropdown .dropdown-menu a {
+        padding: 12px 14px;
+        font-size: 1.05rem;
+    }
 }
 
 @media (max-width: 660px) {
@@ -696,45 +890,371 @@ p.startseite {
         margin: 10px auto;
     }
 
-    .punktestand-page .group-table {
-        margin-top: 4px;
+    .gruppen-tabelle {
+        font-size: 0.85rem;
     }
 
-    .punktestand-page .group-table .row.header {
-        display: none;
+    .gruppen-tabelle th,
+    .gruppen-tabelle td {
+        padding: 8px 4px;
     }
 
-    .punktestand-page .group-table .row {
-        display: block;
-        margin: 8px 0;
-        padding: 8px 10px;
-        border-radius: 10px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    .tabellen-team {
+        gap: 6px;
     }
 
-    .punktestand-page .group-table .row .cell {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 4px 0;
-        font-size: 0.9rem;
-        text-align: right;
-    }
-
-    .punktestand-page .group-table .row .cell::before {
-        content: attr(data-label);
-        font-weight: 500;
-        color: #4b5563;
-        text-align: left;
-        margin-right: 12px;
-    }
-
-    .punktestand-page .group-table .row .team-cell {
-        justify-content: flex-start;
-    }
-
-    .punktestand-page .group-table .row .team-cell .team-name {
-        white-space: normal;
+    .tabellen-team .spiel-logo {
+        width: 24px;
+        height: 24px;
     }
 }
 
+/* Geschichte: Link zu den Ergebnissen eines Turniers */
+.history-hinweis {
+    margin-bottom: 16px;
+}
+
+.history-tabelle .clickablerow {
+    position: relative;
+}
+
+.ergebnis-link {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background-color: #1d4ed8;
+    color: #fff;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Vergrößert die Klickfläche des Links auf die ganze Zeile */
+.ergebnis-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.clickablerow:hover .ergebnis-link {
+    background-color: #1e3a8a;
+    color: #fff;
+}
+
+@media (max-width: 660px) {
+    .history-tabelle .ergebnisse {
+        flex-basis: 100%;
+    }
+
+    .history-tabelle .header .ergebnisse,
+    .history-tabelle .ergebnisse:empty {
+        display: none;
+    }
+}
+
+/* Admin-Bereich: Umschalter und Turnier-Übersicht */
+.admin-ansichten {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 16px 10px;
+}
+
+.admin-ansicht {
+    padding: 8px 18px;
+    border-radius: 999px;
+    background-color: #fff;
+    color: #1f2937;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+}
+
+.admin-ansicht:hover {
+    color: #1d4ed8;
+}
+
+.admin-ansicht.aktiv {
+    background-color: #1d4ed8;
+    color: #fff;
+}
+
+.uebersicht {
+    width: 95%;
+    max-width: 1100px;
+    margin: 0 auto 24px;
+}
+
+.uebersicht-karte {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 12px;
+    background-color: #f8fafc;
+    color: #1f2937;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+}
+
+.uebersicht-karte h2 {
+    margin: 0 0 6px;
+    font-size: 1.4rem;
+    text-align: left;
+}
+
+.uebersicht-karte h3 {
+    margin: 20px 0 8px;
+    color: #1f2937;
+    font-size: 1.05rem;
+}
+
+.uebersicht-text {
+    margin-bottom: 12px;
+    color: #475569;
+    font-size: 0.9rem;
+    text-align: left;
+}
+
+.uebersicht-karte .gruppen-tabelle {
+    margin-top: 0;
+}
+
+.uebersicht-karte .gruppen-tabelle caption {
+    display: none;
+}
+
+.uebersicht-zahlen {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+}
+
+.uebersicht-zahl {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background-color: #fff;
+    color: #1f2937;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+}
+
+.uebersicht-zahl span {
+    color: #64748b;
+    font-size: 0.8rem;
+}
+
+.tabellen-rahmen {
+    margin-bottom: 12px;
+    border-radius: 10px;
+    background-color: #fff;
+    overflow-x: auto;
+}
+
+.kreuztabelle,
+.ko-tabelle {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.kreuztabelle th,
+.kreuztabelle td,
+.ko-tabelle th,
+.ko-tabelle td {
+    padding: 8px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.kreuztabelle thead th,
+.ko-tabelle thead th {
+    background-color: #16213e;
+    color: #fff;
+    font-size: 0.8rem;
+}
+
+.kreuztabelle tbody th,
+.ko-tabelle td:first-child,
+.ko-tabelle th:first-child {
+    text-align: left;
+}
+
+.kreuztabelle td {
+    font-weight: 700;
+}
+
+.kreuztabelle td.win { background-color: #dcfce7; color: #14532d; }
+.kreuztabelle td.draw { background-color: #fef3c7; color: #713f12; }
+.kreuztabelle td.los { background-color: #fee2e2; color: #7f1d1d; }
+.kreuztabelle td.live { background-color: #e0f2fe; color: #075985; }
+.kreuztabelle td.leer { background-color: #cbd5e1; }
+.kreuztabelle td.offen { color: #64748b; font-weight: 400; }
+
+.ko-tabelle td {
+    vertical-align: top;
+}
+
+.ko-tabelle td:nth-child(3) {
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.ko-tabelle .marke:not(.run) {
+    background-color: #e2e8f0;
+}
+
+.ko-platz {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ko-platz span {
+    color: #64748b;
+    font-size: 0.8rem;
+}
+
+.ko-platz .ko-hinweis {
+    align-self: center;
+    padding: 1px 8px;
+    border-radius: 6px;
+    background-color: #fef3c7;
+    color: #713f12;
+    font-weight: 600;
+    white-space: normal;
+}
+
+.status-knopf:disabled {
+    background-color: #94a3b8;
+    cursor: default;
+}
+
+.aktuell {
+    max-width: 664px;
+    margin: 0 auto 16px;
+    padding: 12px;
+    border-radius: 12px;
+    background-color: #fff;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+}
+
+.aktuell h2 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.name-kurz {
+    display: none;
+}
+
+/* Admin-Bereich am Handy: große Tippflächen, keine breiten Tabellen */
+@media (max-width: 660px) {
+    .admin-ansichten {
+        margin: 12px 8px;
+    }
+
+    .admin-ansicht {
+        flex: 1;
+        padding: 12px 8px;
+        text-align: center;
+    }
+
+    .aktuell {
+        margin: 0 8px 16px;
+        padding: 10px;
+    }
+
+    .spiel-aktion .status-knopf,
+    .uebersicht .status-knopf {
+        min-height: 44px;
+        padding: 8px 16px;
+        font-size: 1rem;
+    }
+
+    .uebersicht .status-knopf {
+        width: 100%;
+    }
+
+    .uebersicht-karte {
+        padding: 12px 10px;
+    }
+
+    .uebersicht-zahlen {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .uebersicht-zahl {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+        line-height: 1.35;
+    }
+
+    .ko-tabelle thead {
+        display: none;
+    }
+
+    .ko-tabelle tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        padding: 10px;
+        border-bottom: 1px solid #cbd5e1;
+    }
+
+    .ko-tabelle tr:last-child {
+        border-bottom: none;
+    }
+
+    .ko-tabelle td {
+        padding: 4px;
+        border: none;
+        white-space: normal;
+        line-height: 1.35;
+    }
+
+    .ko-tabelle td:first-child { grid-area: 1 / 1 / 2 / 3; }
+    .ko-tabelle td:last-child { grid-area: 1 / 3; text-align: right; }
+    .ko-tabelle td:nth-child(2) { grid-area: 2 / 1; }
+    .ko-tabelle td:nth-child(3) { grid-area: 2 / 2; }
+    .ko-tabelle td:nth-child(4) { grid-area: 2 / 3; }
+
+    .kreuztabelle {
+        font-size: 0.8rem;
+    }
+
+    .kreuztabelle th,
+    .kreuztabelle td {
+        padding: 8px 3px;
+    }
+
+    .kreuztabelle thead th {
+        font-size: 0.7rem;
+        white-space: normal;
+    }
+
+    .name-lang {
+        display: none;
+    }
+
+    .name-kurz {
+        display: inline;
+    }
+}
+
+.meldung {
+    position: fixed;
+    right: 12px;
+    bottom: 16px;
+    left: 12px;
+    z-index: 1000;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 10px;
+    background-color: #b91c1c;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.4);
+    cursor: pointer;
+}

@@ -1,9 +1,7 @@
 <?php
 
-if (!isset($_SESSION)) {
-    session_start();
-}
+require_once __DIR__ . '/../../script/bootstrap.php';
+
+$_SESSION = [];
 session_destroy();
-$url = '../login/login.php';
-header("Location: " . "$url");
-?>
+weiterleiten('../login/login.php');

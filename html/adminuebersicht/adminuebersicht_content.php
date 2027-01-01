@@ -1,39 +1,12 @@
-<div class="flex-container" style="justify-content: center; justify-content: space-between;">
-    <div class="flex-item" id="A">
-        <h3>Gruppe A</h3>
-    </div>
-    <div class="flex-item" id="B">
-        <h3>Gruppe B</h3>
-    </div>
-    <div class="flex-item" id="C">
-        <h3>Gruppe C</h3>
-    </div>
-    <div class="flex-item" id="D">
-        <h3>Gruppe D</h3>
-    </div>
-    <div class="flex-item" id="VF">
-        <h3>Viertelfinale</h3>
-    </div>
-    <div id="tfbfcont" style="flex:1">
-        <div class="flex-item" id="HF">
-            <h3>Halbfinale</h3>
-        </div>
-        <div class="flex-item" id="U9" style="margin-top: 1em">
-            <h3>Spiel um Platz 9</h3>
-        </div>
-        <div class="flex-item" id="U7" style="margin-top: 1em">
-            <h3>Spiel um Platz 7</h3>
-        </div>
-        <div class="flex-item" id="U5" style="margin-top: 1em">
-            <h3>Spiel um Platz 5</h3>
-        </div>
-        <div class="flex-item" id="U3" style="margin-top: 1em">
-            <h3>Spiel um Platz 3</h3>
-        </div>
-    </div>
-    <div id="tfbfcont" style="flex:1">
-        <div class="flex-item" id="TF" style="Background-color: gold;">
-            <h3>Finale</h3>
-        </div>
-    </div>
-    <div>
+<div class="admin-ansichten">
+    <a href="#spiele" class="admin-ansicht">Spiele</a>
+    <a href="#uebersicht" class="admin-ansicht">Turnier-Übersicht</a>
+</div>
+<div id="turnier" data-turnier-id="<?= $turnierId ?>">
+    <section id="aktuell" class="aktuell" hidden>
+        <h2>Aktuell</h2>
+        <div id="aktuell-spiele"></div>
+    </section>
+    <?php include __DIR__ . '/../default/turnierbaum.php'; ?>
+</div>
+<div id="uebersicht-inhalt" class="uebersicht" hidden></div>

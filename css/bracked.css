@@ -30,16 +30,293 @@
   color: #495057;
 }
 
-.bracket-game, .bracket-live {
+.bracket-live {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-around;
   border-radius: 10px;
-  background-color: lightgray;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
   width: 100%;
   margin-top: 2%;
+}
+
+/* Spielkarte im Stil einer Anzeigetafel */
+.bracket-game {
+  width: 100%;
+  max-width: 640px;
+  margin: 10px auto 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background-color: #f8fafc;
+  color: #0f172a;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+}
+
+.spiel-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  background-color: #e2e8f0;
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.spiel-paar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  padding: 12px 6px;
+}
+
+.team-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.spiel-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.spiel-team {
+  max-width: 100%;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.team-box.win .spiel-team {
+  font-weight: 800;
+}
+
+.team-box.los .spiel-team {
+  color: #64748b;
+}
+
+.team-box.los .spiel-logo {
+  opacity: 0.6;
+}
+
+.spiel-mitte {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tor {
+  min-width: 40px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 8px;
+  background-color: #e2e8f0;
+  color: #334155;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+button.tor:not(:disabled) {
+  cursor: pointer;
+}
+
+.tor-trenner {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #64748b;
+}
+
+.spiel-vs {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: #334155;
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.marke {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: #fff;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.tor.win, .marke.win {
+  background-color: #15803d;
+  color: #fff;
+}
+
+.tor.draw, .marke.draw {
+  background-color: #fbbf24;
+  color: #422006;
+}
+
+.marke.los {
+  background-color: #b91c1c;
+  color: #fff;
+}
+
+.tor.run, .marke.run {
+  background-color: #0369a1;
+  color: #fff;
+}
+
+.spiel-fuss {
+  padding: 6px 12px;
+  border-top: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.spiel-hinweis {
+  padding: 6px 12px;
+  background-color: #fef3c7;
+  color: #713f12;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.spiel-aktion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-knopf {
+  padding: 4px 12px;
+  border: none;
+  border-radius: 6px;
+  background-color: #1d4ed8;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.spiel-mitte .number-input {
+  width: 46px;
+  padding: 5px 2px;
+  font-weight: 700;
+  appearance: textfield;
+}
+
+.halte-knopf {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.halte-knopf span {
+  position: relative;
+  pointer-events: none;
+}
+
+.halte-knopf .halte-balken {
+  position: absolute;
+  inset: 0;
+  background-color: #dc2626;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.halte-knopf.start .halte-balken {
+  background-color: #15803d;
+}
+
+.tor-steuerung {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 0 10px 12px;
+}
+
+.tor-knoepfe {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 6px;
+}
+
+.tor-knoepfe button {
+  min-height: 48px;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  /* Schnelles Tippen soll am Handy nicht zoomen */
+  touch-action: manipulation;
+}
+
+.tor-plus {
+  background-color: #15803d;
+}
+
+.tor-minus {
+  background-color: #64748b;
+}
+
+.tor-minus:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Finale */
+.flex-item.finale {
+  border-color: #b45309;
+  background: linear-gradient(135deg, #fde68a 0%, #fbbf24 45%, #d97706 100%);
+}
+
+.finale h3 {
+  color: #451a03;
+  font-size: 24px;
+}
+
+.finale .bracket-game {
+  border: 2px solid #fcd34d;
+  background-color: #fffbeb;
+  box-shadow: 0 6px 18px rgba(69, 26, 3, 0.35);
+}
+
+.finale .spiel-kopf {
+  background-color: #451a03;
+  color: #fef3c7;
+}
+
+.finale .spiel-logo {
+  width: 72px;
+  height: 72px;
+}
+
+.finale .spiel-team {
+  font-size: 1rem;
+}
+
+.finale .spiel-vs {
+  background-color: #451a03;
+  color: #fcd34d;
+  font-size: 1.2rem;
 }
 
 /* Liveansicht: Wintermodus mit blauen Boxen */
@@ -48,78 +325,13 @@ html.winter .bracket-live {
 }
 
 
-.player {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 0px;
-}
-.player.top{
- border-top-left-radius: 8px;
- border-bottom-left-radius: 8px;
-}
-.player.bot{
-  border-top-right-radius: 8px;
-  border-bottom-right-radius: 8px;
- }
-
-.player.win {
-  background-color: #28a745;
-  color: #fff;
-}
-
-.player.los {
-  background-color: #dc3545;
-  color: #fff;
-}
-
-.player.draw {
-  background-color: #ffb324;
-  color: #fff;
-}
-
-.player.run {
-  background-color: #37a7ea;
-  color: #fff;
-}
-
-.player.non {
-  background-color: #8d8d8d;
-  color: #fff;
-}
-
-.gameinfo>p {
-white-space: nowrap;
-margin: 0px 10px;
-font-weight: bold;
-}
-
-.team-info {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-
-.team-logo {
-  width: 2em;
-  height: 2em;
-  margin: 2%;
-  border-radius: 50%;
-}
-
-.team-name {
-  font-weight: bold;
-  flex-grow: 1;
-  text-align: left;
-  margin-left: 3%;
-  white-space: nowrap;
-}
-
 .team-select {
-  width: 70%;
+  width: 100%;
+  padding: 4px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 16px; /* darunter zoomt iOS beim Antippen */
+  font-weight: 600;
 }
 
 .score {
@@ -180,20 +392,6 @@ font-weight: bold;
   .flex-item {
       margin-bottom: 20px;
   }
-
-  .team-info {
-      flex-direction: column;
-      text-align: center;
-  }
-
-  .team-logo {
-      margin-right: 0;
-      margin-bottom: 5px;
-  }
-
-  .team-name {
-      text-align: center;
-  }
 }
 
 .teamdiv>h3{
@@ -240,23 +438,66 @@ font-weight: bold;
 
 }
 
-.schiri-info {
-    font-size: 0.75em;
-    text-align: center;
-    padding: 2px 1mm 8px 1mm;
-    color: #000000;
+/* Tippseite: Tippverteilung und Siegchance unter dem Spiel */
+.tipp-karte {
+    margin-top: 10px;
 }
 
-.pointcontainer {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    width: 100%;
-    padding: 0px;
+.tipp-karte .bracket-game {
+    margin-top: 0;
 }
 
-.schiriclamp {
+.prognose {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 6px 8px 4px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: #374151;
+}
+
+.finale .prognose {
+    margin-top: 8px;
+    border-radius: 10px;
+    background-color: #fffbeb;
+}
+
+.anteil + .anteil {
+    margin-top: 6px;
+}
+
+.anteil-kopf, .anteil-zahlen {
     display: flex;
-    flex-direction: column;
-    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.anteil-titel, .anteil-zahlen {
+    font-weight: 600;
+}
+
+.anteil-balken {
+    display: flex;
+    gap: 2px;
+    height: 10px;
+    margin: 2px 0;
+    border-radius: 5px;
+    overflow: hidden;
+    background-color: #e5e7eb;
+}
+
+.anteil-balken span {
+    flex: 0 1 0;
+}
+
+.anteil-a {
+    background-color: #2563eb;
+}
+
+.anteil-remis {
+    background-color: #6b7280;
+}
+
+.anteil-b {
+    background-color: #ea580c;
 }
